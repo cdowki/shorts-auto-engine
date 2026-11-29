@@ -1504,10 +1504,35 @@
   "row": 212,
   "blogTitle": "국민연금 10년 채웠다고 실버론 받을 수 있을까? 만 60세 이상 수급자만 최대 1,000만 원, 5060이 놓치기 쉬운 신청 조건",
   "blogLink": "https://blog.naver.com/newcp2024/224495815749?fromRss=true&trackingCode=rss",
-  "made": "202611291020",
-  "status": "실패",
-  "fails": 1,
-  "lastReason": "장면표 실패"
+  "made": "202611291957",
+  "status": "만듦",
+  "title": "국민연금 10년 채우면 실버론 받을 수 있을까?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 6,
+   "비슷함": 3,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "D03",
+   "A05",
+   "A07",
+   "A11",
+   "A24",
+   "B01",
+   "A14",
+   "B10",
+   "L02"
+  ],
+  "tone": "",
+  "sec": 110,
+  "mb": 7.2,
+  "minutes": 4.2,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261128_r2/20261128_r2_202611291957.mp4",
+  "youtube": "https://youtu.be/IXAmQRisiPc",
+  "ytNote": "",
+  "fails": 0
  },
  "20261128_r3": {
   "postId": "20261128_r3",
