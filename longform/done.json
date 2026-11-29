@@ -1498,5 +1498,50 @@
   "youtube": "https://youtu.be/D9RXjgofXZc",
   "ytNote": "손 올리기 202611282240 (전: 그림 분위기 검사 걸림 — 6번 장면 무거운 그림(수술실 앞 기다림)이 내용과 안 맞음 — 올리지 않음)",
   "fails": 0
+ },
+ "20261128_r2": {
+  "postId": "20261128_r2",
+  "row": 212,
+  "blogTitle": "국민연금 10년 채웠다고 실버론 받을 수 있을까? 만 60세 이상 수급자만 최대 1,000만 원, 5060이 놓치기 쉬운 신청 조건",
+  "blogLink": "https://blog.naver.com/newcp2024/224495815749?fromRss=true&trackingCode=rss",
+  "made": "202611291020",
+  "status": "실패",
+  "fails": 1,
+  "lastReason": "장면표 실패"
+ },
+ "20261128_r3": {
+  "postId": "20261128_r3",
+  "row": 211,
+  "blogTitle": "빚 상속 문제로 고민할 때 부모님 사망 후 한정승인과 상속포기 신청 기한 내에 처리하는 법적 절차",
+  "blogLink": "https://blog.naver.com/newcp2024/224495836499?fromRss=true&trackingCode=rss",
+  "made": "202611291020",
+  "status": "만듦",
+  "title": "부모님 빚 상속, 3개월 안에 어떻게 해야 할까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 4,
+   "비슷함": 5,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "F07",
+   "A15",
+   "A22",
+   "A16",
+   "B02",
+   "K04",
+   "B07",
+   "C04",
+   "L03"
+  ],
+  "tone": "",
+  "sec": 107,
+  "mb": 7.3,
+  "minutes": 4.2,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261128_r3/20261128_r3_202611291020.mp4",
+  "youtube": "https://youtu.be/qH2n0gfmcj8",
+  "ytNote": "",
+  "fails": 0
  }
 }
