@@ -1568,5 +1568,116 @@
   "youtube": "https://youtu.be/qH2n0gfmcj8",
   "ytNote": "",
   "fails": 0
+ },
+ "20261129_r1": {
+  "postId": "20261129_r1",
+  "row": 215,
+  "blogTitle": "1967년생이 내년에 마주하는 국민연금 수급 개시 연령, 미리 확인하고 소득공백기 대비하는 방법",
+  "blogLink": "https://blog.naver.com/newcp2024/224496842355?fromRss=true&trackingCode=rss",
+  "made": "202611301020",
+  "status": "만듦",
+  "title": "1967년생 국민연금, 몇 살부터 받고 공백은 어떻게 메울까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 3,
+   "비슷함": 5,
+   "대체": 1
+  },
+  "alt": [
+   "7번 장면: 원한 그림 \"부부가 가입기간 늘려 연금 높이기\" → 쓴 그림 B11 저금통"
+  ],
+  "imgs": [
+   "D01",
+   "L05",
+   "D10",
+   "A02",
+   "A23",
+   "I03",
+   "B11",
+   "A21",
+   "B03"
+  ],
+  "tone": "",
+  "sec": 123,
+  "mb": 7.8,
+  "minutes": 4.6,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261129_r1/20261129_r1_202611301020.mp4",
+  "youtube": "https://youtu.be/wwXEFv_vvFg",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261129_r2": {
+  "postId": "20261129_r2",
+  "row": 214,
+  "blogTitle": "항암제 건강보험 적용 범위가 넓어져도 비급여 약값 부담이 남는 5060 본인 부담 상한액 초과금 환급 신청 기준",
+  "blogLink": "https://blog.naver.com/newcp2024/224496859448?fromRss=true&trackingCode=rss",
+  "made": "202611301020",
+  "status": "만듦",
+  "title": "항암제 건강보험 적용이 넓어져도 비급여 약값은 환급될까요?",
+  "tries": 2,
+  "match": {
+   "딱맞음": 4,
+   "비슷함": 4,
+   "대체": 1
+  },
+  "alt": [
+   "4번 장면: 원한 그림 \"공단 창구에서 산정특례 등록\" → 쓴 그림 A04 엄지 척"
+  ],
+  "imgs": [
+   "E06",
+   "B05",
+   "L06",
+   "A04",
+   "F06",
+   "E09",
+   "B21",
+   "J05",
+   "B15"
+  ],
+  "tone": "",
+  "sec": 125,
+  "mb": 8.3,
+  "minutes": 6.2,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261129_r2/20261129_r2_202611301020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 ETIMEDOUT)",
+  "youtube": "https://youtu.be/TNZv9T3xbOo",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261129_r3": {
+  "postId": "20261129_r3",
+  "row": 213,
+  "blogTitle": "퇴직 전 연차수당을 다 쓰지 못하고 퇴사할 때 평균임금 산정에 포함되는 임금 항목과 퇴직금 정산 기준",
+  "blogLink": "https://blog.naver.com/newcp2024/224496878751?fromRss=true&trackingCode=rss",
+  "made": "202611301020",
+  "status": "만듦",
+  "title": "퇴직 전 못 쓴 연차수당, 퇴직금에 다 들어갈까요?",
+  "tries": 2,
+  "match": {
+   "딱맞음": 4,
+   "비슷함": 5,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "D09",
+   "L11",
+   "A18",
+   "B17",
+   "A26",
+   "A08",
+   "A28",
+   "B02",
+   "B13"
+  ],
+  "tone": "",
+  "sec": 103,
+  "mb": 7.1,
+  "minutes": 5.2,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261129_r3/20261129_r3_202611301020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 ETIMEDOUT)",
+  "youtube": "https://youtu.be/9THLvrrGOps",
+  "ytNote": "",
+  "fails": 0
  }
 }
