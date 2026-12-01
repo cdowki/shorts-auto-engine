@@ -1679,5 +1679,76 @@
   "youtube": "https://youtu.be/9THLvrrGOps",
   "ytNote": "",
   "fails": 0
+ },
+ "20261130_r2": {
+  "postId": "20261130_r2",
+  "row": 217,
+  "blogTitle": "국채 투자에 관심 있는 5060, 개인투자국채 청약 신청 전 확인해야 할 중도환매 조건",
+  "blogLink": "https://blog.naver.com/newcp2024/224498147885?fromRss=true&trackingCode=rss",
+  "made": "202612011020",
+  "status": "만듦",
+  "title": "국채 청약 전에 꼭 확인할 중도환매 조건은?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 3,
+   "비슷함": 6,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "H06",
+   "A03",
+   "A15",
+   "A14",
+   "H09",
+   "H10",
+   "B12",
+   "F07",
+   "J07"
+  ],
+  "tone": "",
+  "sec": 120,
+  "mb": 8.1,
+  "minutes": 3.7,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261130_r2/20261130_r2_202612011020.mp4",
+  "youtube": "https://youtu.be/g6WK1IRy24U",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261130_r3": {
+  "postId": "20261130_r3",
+  "row": 216,
+  "blogTitle": "부모님 사후 재산 물려받는 5060, 상속세 신고 기한 넘기면 내는 가산세 계산법",
+  "blogLink": "https://blog.naver.com/newcp2024/224498176025?fromRss=true&trackingCode=rss",
+  "made": "202612011020",
+  "status": "만듦",
+  "title": "상속세 신고기한 넘기면 가산세는 얼마일까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 5,
+   "비슷함": 4,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "F10",
+   "B09",
+   "D04",
+   "B04",
+   "F01",
+   "A25",
+   "L08",
+   "A11",
+   "C07"
+  ],
+  "tone": "",
+  "sec": 114,
+  "mb": 7.3,
+  "minutes": 3.5,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261130_r3/20261130_r3_202612011020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/9LyF2O8n0FI",
+  "ytNote": "",
+  "fails": 0
  }
 }
