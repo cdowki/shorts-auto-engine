@@ -1750,5 +1750,114 @@
   "youtube": "https://youtu.be/9LyF2O8n0FI",
   "ytNote": "",
   "fails": 0
+ },
+ "20261201_r1": {
+  "postId": "20261201_r1",
+  "row": 220,
+  "blogTitle": "지역가입자로 전환된 5060, 피부양자 탈락 여부와 건강보험 자격확인서 발급 기준",
+  "blogLink": "https://blog.naver.com/newcp2024/224499625542?fromRss=true&trackingCode=rss",
+  "made": "202612021020",
+  "status": "만듦",
+  "title": "피부양자 탈락 기준, 자격확인서는 어디서 받나요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 2,
+   "비슷함": 7,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "C08",
+   "D07",
+   "L07",
+   "B06",
+   "F02",
+   "F04",
+   "C04",
+   "C09",
+   "A12"
+  ],
+  "tone": "",
+  "sec": 110,
+  "mb": 7.7,
+  "minutes": 4.4,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261201_r1/20261201_r1_202612021020.mp4",
+  "youtube": "https://youtu.be/9vKMB4Fsvyo",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261201_r2": {
+  "postId": "20261201_r2",
+  "row": 219,
+  "blogTitle": "단독가구 월 247만 원 이하면 받는 기초연금, 소득인정액 계산할 때 내 명의 주택과 예금은 어떻게 반영될까",
+  "blogLink": "https://blog.naver.com/newcp2024/224499654831?fromRss=true&trackingCode=rss",
+  "made": "202612021020",
+  "status": "만듦",
+  "title": "내 집과 예금이 있어도 기초연금 받을 수 있을까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 3,
+   "비슷함": 5,
+   "대체": 1
+  },
+  "alt": [
+   "4번 장면: 원한 그림 \"부부가 기준표를 함께 살펴보는 모습\" → 쓴 그림 B19 걱정과 달램 2"
+  ],
+  "imgs": [
+   "G01",
+   "D01",
+   "L06",
+   "B19",
+   "F03",
+   "F09",
+   "I03",
+   "J04",
+   "A10"
+  ],
+  "tone": "",
+  "sec": 113,
+  "mb": 7.8,
+  "minutes": 4.6,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261201_r2/20261201_r2_202612021020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/hPgASAHqRG4",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261201_r3": {
+  "postId": "20261201_r3",
+  "row": 218,
+  "blogTitle": "물가 상승률 반영된 국민연금 수령액, 내가 매달 받는 금액이 얼마로 늘어나는지 확인하는 방법",
+  "blogLink": "https://blog.naver.com/newcp2024/224499682225?fromRss=true&trackingCode=rss",
+  "made": "202612021020",
+  "status": "만듦",
+  "title": "새해 국민연금, 내 통장엔 얼마나 늘어날까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 3,
+   "비슷함": 6,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "D03",
+   "D05",
+   "A14",
+   "C15",
+   "B01",
+   "A09",
+   "B07",
+   "D10",
+   "B03"
+  ],
+  "tone": "",
+  "sec": 116,
+  "mb": 8.1,
+  "minutes": 3.9,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261201_r3/20261201_r3_202612021020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/oupkJmpN-nw",
+  "ytNote": "",
+  "fails": 0
  }
 }
