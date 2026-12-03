@@ -1966,8 +1966,8 @@
   "minutes": 7.6,
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261202_r3/20261202_r3_202612031002_2.mp4",
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
-  "youtube": "",
-  "ytNote": "장면표가 3번째에야 통과 — 올리지 않음(2번째까지만 올림)",
+  "youtube": "https://youtu.be/pfAEhawEaZ4",
+  "ytNote": "12/3 중복 실행: 10:01 예비 예약(#66, 이 기록의 made·video)은 장면표 3번째라 안 올림 → 10:19 실행(#67)이 다시 만들어(장면표 1번째, 영상 …_202612031020_2.mp4) 올림. 12/3 쇼츠창이 손으로 채움",
   "fails": 0
  }
 }
