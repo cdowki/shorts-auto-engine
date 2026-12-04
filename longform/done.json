@@ -1969,5 +1969,78 @@
   "youtube": "https://youtu.be/pfAEhawEaZ4",
   "ytNote": "12/3 중복 실행: 10:01 예비 예약(#66, 이 기록의 made·video)은 장면표 3번째라 안 올림 → 10:19 실행(#67)이 다시 만들어(장면표 1번째, 영상 …_202612031020_2.mp4) 올림. 12/3 쇼츠창이 손으로 채움",
   "fails": 0
+ },
+ "20261203_r2": {
+  "postId": "20261203_r2",
+  "row": 225,
+  "blogTitle": "동네 의원과 상급종합병원 진찰료 본인부담금 차이, 외래 진료 시 내는 비용 구조",
+  "blogLink": "https://blog.naver.com/newcp2024/224502566110?fromRss=true&trackingCode=rss",
+  "made": "202612041023",
+  "status": "만듦",
+  "title": "의원과 상급종합병원, 진찰료 본인부담 차이는?",
+  "tries": 2,
+  "match": {
+   "딱맞음": 1,
+   "비슷함": 7,
+   "대체": 1
+  },
+  "alt": [
+   "9번 장면: 원한 그림 \"부부가 안심하고 병원 가는 모습\" → 쓴 그림 B08 산책"
+  ],
+  "imgs": [
+   "E12",
+   "A06",
+   "E01",
+   "C02",
+   "E08",
+   "A13",
+   "A17",
+   "C06",
+   "B08"
+  ],
+  "tone": "",
+  "sec": 110,
+  "mb": 7.5,
+  "minutes": 5.6,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261203_r2/20261203_r2_202612041023.mp4",
+  "youtube": "https://youtu.be/fBqll3bW69s",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261203_r3": {
+  "postId": "20261203_r3",
+  "row": 224,
+  "blogTitle": "퇴직연금 수령할 때 건강보험료 피부인정자 탈락 기준, 일시금과 연금 수령의 차이점",
+  "blogLink": "https://blog.naver.com/newcp2024/224502587230?fromRss=true&trackingCode=rss",
+  "made": "202612041023",
+  "status": "만듦",
+  "title": "퇴직연금 받으면 건강보험 피부양자에서 탈락할까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 6,
+   "비슷함": 3,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "D09",
+   "B05",
+   "G02",
+   "D03",
+   "A20",
+   "B01",
+   "L06",
+   "A15",
+   "L02"
+  ],
+  "tone": "",
+  "sec": 120,
+  "mb": 7.9,
+  "minutes": 4.3,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261203_r3/20261203_r3_202612041023_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/g9oEwD6QBrw",
+  "ytNote": "",
+  "fails": 0
  }
 }
