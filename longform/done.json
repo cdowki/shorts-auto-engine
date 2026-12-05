@@ -2042,5 +2042,115 @@
   "youtube": "https://youtu.be/g9oEwD6QBrw",
   "ytNote": "",
   "fails": 0
+ },
+ "20261204_r1": {
+  "postId": "20261204_r1",
+  "row": 228,
+  "blogTitle": "2027년 세법에서도 금융소득종합과세 기준은 2,000만 원, 5060 고배당 배당 분리과세는 따로 신청해야 할까",
+  "blogLink": "https://blog.naver.com/newcp2024/224503880316?fromRss=true&trackingCode=rss",
+  "made": "202612051020",
+  "status": "만듦",
+  "title": "2027년 금융소득종합과세, 고배당 분리과세는 따로 신청할까?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 2,
+   "비슷함": 7,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "H05",
+   "A07",
+   "C01",
+   "A05",
+   "B12",
+   "A25",
+   "A24",
+   "B02",
+   "B03"
+  ],
+  "tone": "",
+  "sec": 116,
+  "mb": 7.8,
+  "minutes": 4.8,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261204_r1/20261204_r1_202612051020.mp4",
+  "youtube": "https://youtu.be/dvK2CJykbpY",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261204_r2": {
+  "postId": "20261204_r2",
+  "row": 227,
+  "blogTitle": "야간 응급실 이용 시 본인부담금 올라가는 기준과 중증도 분류에 따른 진료비 확인 방법",
+  "blogLink": "https://blog.naver.com/newcp2024/224503910563?fromRss=true&trackingCode=rss",
+  "made": "202612051020",
+  "status": "만듦",
+  "title": "야간 응급실 본인부담, 정말 90%일까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 2,
+   "비슷함": 7,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "E05",
+   "A22",
+   "A02",
+   "E11",
+   "E02",
+   "E13",
+   "A16",
+   "B17",
+   "B13"
+  ],
+  "tone": "",
+  "sec": 133,
+  "mb": 8.8,
+  "minutes": 5.2,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261204_r2/20261204_r2_202612051020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/EoJcrNCo5Qs",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261204_r3": {
+  "postId": "20261204_r3",
+  "row": 226,
+  "blogTitle": "지자체별 장수수당 지급 연령과 거주 요건 채우지 못했을 때 확인해야 할 사항",
+  "blogLink": "https://blog.naver.com/newcp2024/224503937970?fromRss=true&trackingCode=rss",
+  "made": "202612051020",
+  "status": "만듦",
+  "title": "장수수당 지급 연령과 거주 요건, 모자라면 어떻게 할까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 0,
+   "비슷함": 7,
+   "대체": 2
+  },
+  "alt": [
+   "2번 장면: 원한 그림 \"결론을 짚어 주는 모습\" → 쓴 그림 A04 엄지 척",
+   "3번 장면: 원한 그림 \"지역별 기준을 휴대폰으로 비교\" → 쓴 그림 A19 스마트폰 조회"
+  ],
+  "imgs": [
+   "L09",
+   "A04",
+   "A19",
+   "L04",
+   "A14",
+   "K04",
+   "B07",
+   "C03",
+   "B15"
+  ],
+  "tone": "",
+  "sec": 120,
+  "mb": 7.6,
+  "minutes": 5.1,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261204_r3/20261204_r3_202612051020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/UJvoOPKLHGE",
+  "ytNote": "",
+  "fails": 0
  }
 }
