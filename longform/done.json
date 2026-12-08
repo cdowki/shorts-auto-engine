@@ -2224,5 +2224,40 @@
   "youtube": "https://youtu.be/6nO_C1-u71o",
   "ytNote": "",
   "fails": 0
+ },
+ "20261207_r3": {
+  "postId": "20261207_r3",
+  "row": 231,
+  "blogTitle": "예금이자 늘어 건강보험료 피부양자 탈락 위기인 5060이 금융소득 합산 기준 따져볼 사항",
+  "blogLink": "https://blog.naver.com/newcp2024/224507145788?fromRss=true&trackingCode=rss",
+  "made": "202612081020",
+  "status": "만듦",
+  "title": "예금이자 늘면 건강보험료 피부양자 탈락할까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 4,
+   "비슷함": 5,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "C08",
+   "L05",
+   "A28",
+   "A09",
+   "B18",
+   "B06",
+   "D04",
+   "A27",
+   "B21"
+  ],
+  "tone": "",
+  "sec": 102,
+  "mb": 7.4,
+  "minutes": 3.7,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261207_r3/20261207_r3_202612081020.mp4",
+  "youtube": "https://youtu.be/UOzz_5d74Mc",
+  "ytNote": "",
+  "fails": 0
  }
 }
