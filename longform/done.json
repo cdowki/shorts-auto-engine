@@ -2334,5 +2334,80 @@
   "youtube": "https://youtu.be/ZEfm_GlSkhI",
   "ytNote": "",
   "fails": 0
+ },
+ "20261209_r2": {
+  "postId": "20261209_r2",
+  "row": 235,
+  "blogTitle": "소득이 끊긴 60세 미만 5060 본인, 국민연금 지역가입자 보험료 멈추려면 다음 달 15일까지 신청하세요",
+  "blogLink": "https://blog.naver.com/newcp2024/224509796610?fromRss=true&trackingCode=rss",
+  "made": "202612101020",
+  "status": "만듦",
+  "title": "소득이 끊기면 국민연금 보험료 멈출 수 있을까요?",
+  "tries": 2,
+  "match": {
+   "딱맞음": 3,
+   "비슷함": 5,
+   "대체": 1
+  },
+  "alt": [
+   "7번 장면: 원한 그림 \"보험료를 덜어 주는 지원\" → 쓴 그림 D02 돼지저금통"
+  ],
+  "imgs": [
+   "D03",
+   "A10",
+   "I08",
+   "A13",
+   "A15",
+   "B05",
+   "D02",
+   "C02",
+   "L02"
+  ],
+  "tone": "",
+  "sec": 103,
+  "mb": 6.6,
+  "minutes": 5.7,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261209_r2/20261209_r2_202612101020.mp4",
+  "youtube": "https://youtu.be/kno4yF_Qw7M",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261209_r3": {
+  "postId": "20261209_r3",
+  "row": 234,
+  "blogTitle": "놓치기 쉬운 국가 보조금, 정부24 혜택알리미 서비스로 미수령 지원금 확인하는 법",
+  "blogLink": "https://blog.naver.com/newcp2024/224509826564?fromRss=true&trackingCode=rss",
+  "made": "202612101020",
+  "status": "만듦",
+  "title": "놓치기 쉬운 지원금, 정부24 혜택알리미로 찾을 수 있을까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 1,
+   "비슷함": 7,
+   "대체": 1
+  },
+  "alt": [
+   "1번 장면: 원한 그림 \"지원금 소식에 갸웃하는 모습\" → 쓴 그림 J01 손주 돌봄"
+  ],
+  "imgs": [
+   "J01",
+   "L08",
+   "A17",
+   "L06",
+   "B02",
+   "K01",
+   "B12",
+   "B16",
+   "L10"
+  ],
+  "tone": "",
+  "sec": 115,
+  "mb": 8,
+  "minutes": 4.5,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261209_r3/20261209_r3_202612101020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/DXlrsoRDK0o",
+  "ytNote": "",
+  "fails": 0
  }
 }
