@@ -487,7 +487,7 @@ if (require.main === module) (async () => {
     fs.writeFileSync(path.join(outDir, `_answer_${tries}.txt`), r.text, 'utf8');
     data = parseJson(r.text);
     if (!data) { errs = ['답이 JSON 모양이 아님']; note = 'JSON 하나로만 답해야 함 (앞뒤 설명 없이)'; log('  ✘ JSON을 못 읽음'); continue; }
-    errs = validate(data, body, cat, bans, topics);
+    errs = validate(data, `${title}\n${body}`, cat, bans, topics);   // 12/11 쇼츠창: 블로그 제목의 숫자(예: 5060)도 본문 숫자로 인정 — 12/11·11/29 "본문에 없음" 3번 실패
     if (errs.length === 0) { log('  ✓ 검사 통과'); break; }
     log(`  ✘ 검사 ${errs.length}건`);
     errs.slice(0, 30).forEach((e) => log(`    - ${e}`));
