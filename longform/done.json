@@ -2415,9 +2415,37 @@
   "row": 236,
   "blogTitle": "체형 변화를 겪는 5060이 일상복을 고를 때 옷맵시를 살리는 소재와 디자인 고르는 법",
   "blogLink": "https://blog.naver.com/newcp2024/224511108631?fromRss=true&trackingCode=rss",
-  "made": "202612111020",
-  "status": "실패",
-  "fails": 1,
-  "lastReason": "장면표 실패"
+  "made": "202612112122",
+  "status": "만듦",
+  "title": "체형이 달라진 5060, 옷맵시 살리는 소재와 디자인은?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 1,
+   "비슷함": 6,
+   "대체": 2
+  },
+  "alt": [
+   "2번 장면: 원한 그림 \"부부가 옷 라벨을 함께 확인\" → 쓴 그림 B17 식탁 서류 의논 2",
+   "4번 장면: 원한 그림 \"줄자로 몸 치수를 재고 메모\" → 쓴 그림 B13 찻잔 대화"
+  ],
+  "imgs": [
+   "A02",
+   "B17",
+   "A05",
+   "B13",
+   "A20",
+   "A06",
+   "A04",
+   "A19",
+   "B15"
+  ],
+  "tone": "",
+  "sec": 116,
+  "mb": 7.3,
+  "minutes": 4,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261210_r3/20261210_r3_202612112122.mp4",
+  "youtube": "https://youtu.be/j1GT4nyFh88",
+  "ytNote": "",
+  "fails": 0
  }
 }
