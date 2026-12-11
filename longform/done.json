@@ -2409,5 +2409,15 @@
   "youtube": "https://youtu.be/DXlrsoRDK0o",
   "ytNote": "",
   "fails": 0
+ },
+ "20261210_r3": {
+  "postId": "20261210_r3",
+  "row": 236,
+  "blogTitle": "체형 변화를 겪는 5060이 일상복을 고를 때 옷맵시를 살리는 소재와 디자인 고르는 법",
+  "blogLink": "https://blog.naver.com/newcp2024/224511108631?fromRss=true&trackingCode=rss",
+  "made": "202612111020",
+  "status": "실패",
+  "fails": 1,
+  "lastReason": "장면표 실패"
  }
 }
