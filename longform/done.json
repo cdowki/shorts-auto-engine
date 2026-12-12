@@ -2447,5 +2447,82 @@
   "youtube": "https://youtu.be/j1GT4nyFh88",
   "ytNote": "",
   "fails": 0
+ },
+ "20261211_r1": {
+  "postId": "20261211_r1",
+  "row": 238,
+  "blogTitle": "전자바우처 잔액 소멸 시점과 5060 본인 사용처 확인할 때 놓치기 쉬운 3가지",
+  "blogLink": "https://blog.naver.com/newcp2024/224512362592?fromRss=true&trackingCode=rss",
+  "made": "202612121020",
+  "status": "만듦",
+  "title": "전자바우처 잔액, 언제 사라질까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 1,
+   "비슷함": 7,
+   "대체": 1
+  },
+  "alt": [
+   "7번 장면: 원한 그림 \"카드 쓸 곳을 정하는 부부\" → 쓴 그림 J07 장보기"
+  ],
+  "imgs": [
+   "J06",
+   "A16",
+   "A14",
+   "A23",
+   "B07",
+   "L09",
+   "J07",
+   "A21",
+   "A07"
+  ],
+  "tone": "",
+  "sec": 107,
+  "mb": 7.1,
+  "minutes": 4.2,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261211_r1/20261211_r1_202612121020.mp4",
+  "youtube": "https://youtu.be/4NP0BX3iGGQ",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261211_r2": {
+  "postId": "20261211_r2",
+  "row": 237,
+  "blogTitle": "공기업 월급 체계에서 5060 재직자가 호봉제와 성과급 구조를 확인할 때 따져볼 기준",
+  "blogLink": "https://blog.naver.com/newcp2024/224512400689?fromRss=true&trackingCode=rss",
+  "made": "202612121020",
+  "status": "만듦",
+  "title": "공기업 월급, 5060 재직자는 무엇을 따져볼까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 3,
+   "비슷함": 3,
+   "대체": 3
+  },
+  "alt": [
+   "3번 장면: 원한 그림 \"월급 항목을 펼쳐 보는 직장인\" → 쓴 그림 I03 작업복 안전모",
+   "4번 장면: 원한 그림 \"평균 보수 소식을 보는 부부\" → 쓴 그림 B09 휴대폰 보고 놀람",
+   "9번 장면: 원한 그림 \"부부가 편안히 마무리하는 모습\" → 쓴 그림 B08 산책"
+  ],
+  "imgs": [
+   "L04",
+   "A03",
+   "I03",
+   "B09",
+   "A22",
+   "C12",
+   "D09",
+   "L03",
+   "B08"
+  ],
+  "tone": "",
+  "sec": 116,
+  "mb": 7.2,
+  "minutes": 4,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261211_r2/20261211_r2_202612121020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/_8i2-LN4-Ts",
+  "ytNote": "",
+  "fails": 0
  }
 }
