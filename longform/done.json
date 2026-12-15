@@ -177,7 +177,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261106_r1/20261106_r1_202611071020.mp4",
   "youtube": "https://youtu.be/ZM0DAa7yd7c",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612152226 시각 맞춘 자막"
  },
  "20261106_r2": {
   "postId": "20261106_r2",
@@ -250,7 +251,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/irLbBBG0Gl8",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612152227 시각 맞춘 자막"
  },
  "20261107_r1": {
   "postId": "20261107_r1",
@@ -284,7 +286,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261107_r1/20261107_r1_202611081020.mp4",
   "youtube": "https://youtu.be/oZO2GNJ3BsY",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612152228 시각 맞춘 자막"
  },
  "20261107_r2": {
   "postId": "20261107_r2",
@@ -320,7 +323,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261107_r2/20261107_r2_202611091901.mp4",
   "youtube": "https://youtu.be/Rm4xMbEyxDo",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612152229 시각 맞춘 자막"
  },
  "20261107_r3": {
   "postId": "20261107_r3",
@@ -355,7 +359,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/JcVqg8659m0",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612152230 시각 맞춘 자막"
  },
  "20261108_r1": {
   "postId": "20261108_r1",
@@ -394,7 +399,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261108_r1/20261108_r1_202611091020.mp4",
   "youtube": "https://youtu.be/IpnUv1MgJd0",
   "ytNote": "손 올리기 202611261853 (전: 장면표가 2번째에 통과 — 올리지 않음)",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612152231 시각 맞춘 자막"
  },
  "20261108_r2": {
   "postId": "20261108_r2",
@@ -432,7 +438,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261108_r2/20261108_r2_202611091847.mp4",
   "youtube": "https://youtu.be/CaDe2bVJA50",
   "ytNote": "손 올리기 202611261853 (전: 꺼짐(그림자 운행))",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612152232 시각 맞춘 자막"
  },
  "20261109_r1": {
   "postId": "20261109_r1",
@@ -469,7 +476,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261109_r1/20261109_r1_202611101922.mp4",
   "youtube": "https://youtu.be/Bu-zQTQMH78",
   "ytNote": "손 올리기 202611261853 (전: 대체 그림 2장 — 올리지 않음)",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612152233 시각 맞춘 자막"
  },
  "20261109_r2": {
   "postId": "20261109_r2",
