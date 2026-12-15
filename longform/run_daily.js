@@ -193,6 +193,17 @@ function ytUpload(mp4, job) {
   const descFile = path.join(HERE, 'jobs', id, 'yt_desc.txt');
   fs.writeFileSync(descFile, `${title}\n\n블로그 글을 바탕으로 정리한 설명 영상입니다.\n영상 속 그림과 목소리는 AI로 만들었습니다.\n`, 'utf8');
   const args = ['yt_upload.py', '--file', mp4, '--title', title, '--desc-file', descFile];
+  // 12/15 쇼츠창: 유튜브 자막도 같이 — 영상 만들 때 생긴 .srt가 있으면 그것, 없으면(손 올리기) 장면표 대본을 시각 없이 보냄
+  const srt = mp4.replace(/\.mp4$/, '.srt');
+  if (fs.existsSync(srt)) args.push('--srt', srt);
+  else {
+    const sc = readJson(path.join(HERE, 'jobs', id, 'scenes.json'), null);
+    if (sc && Array.isArray(sc.scenes)) {
+      const tf = path.join(HERE, 'jobs', id, 'yt_transcript.txt');
+      fs.writeFileSync(tf, sc.scenes.map((s) => String(s.narration || '').trim()).filter(Boolean).join('\n') + '\n', 'utf8');
+      args.push('--transcript', tf);
+    }
+  }
   if (YT_MODE === 'dry') args.push('--dry-run');
   log(`▶ ${id} 유튜브${YT_MODE === 'dry' ? ' 시험(올리지 않음)' : ' 올리기'}`);
   ytSent += 1;
@@ -208,7 +219,7 @@ function ytUpload(mp4, job) {
     return { url: '', note: `유튜브 실패: ${res.error}` };
   }
   if (res.dry) return { url: '', note: '유튜브 시험 통과 — 열쇠 맞음, 올리지 않음' };
-  return { url: res.url, note: '' };
+  return { url: res.url, note: res.caption && !/^자막 올림/.test(res.caption) ? res.caption : '' };
 }
 
 // ── 글 한 편 ──────────────────────────────────────
