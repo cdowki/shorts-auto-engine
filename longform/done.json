@@ -2707,5 +2707,87 @@
   "youtube": "https://youtu.be/AU77THb7NvA",
   "ytNote": "",
   "fails": 0
+ },
+ "20261214_r1": {
+  "postId": "20261214_r1",
+  "row": 246,
+  "blogTitle": "정년연장 계속고용제도 도입 기업에서 임금피크제 적용받는 5060이 알아야 할 퇴직금 정산 기준과 실수령액 계산할 때 확인할 점",
+  "blogLink": "https://blog.naver.com/newcp2024/224515504851?fromRss=true&trackingCode=rss",
+  "made": "202612151020",
+  "status": "만듦",
+  "title": "임금피크제 적용되면 퇴직금도 줄까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 4,
+   "비슷함": 6,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "D09",
+   "H02",
+   "B17",
+   "A26",
+   "D08",
+   "B19",
+   "F09",
+   "D03",
+   "A14",
+   "B13"
+  ],
+  "tone": "",
+  "sec": 129,
+  "mb": 8.7,
+  "minutes": 5,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261214_r1/20261214_r1_202612151020.mp4",
+  "youtube": "https://youtu.be/faviiwWfVUY",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261214_r2": {
+  "postId": "20261214_r2",
+  "row": 245,
+  "blogTitle": "두루누리 사회보험 지원금 받는 5060 소규모 사업장 근로자가 국민연금과 고용보험료 환급받을 때 놓치기 쉬운 소득 기준",
+  "blogLink": "https://blog.naver.com/newcp2024/224515528211?fromRss=true&trackingCode=rss",
+  "made": "202612151020",
+  "status": "만듦",
+  "title": "두루누리 지원, 나도 대상일까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 3,
+   "비슷함": 6,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "I03",
+   "L11",
+   "F06",
+   "B05",
+   "D04",
+   "F03",
+   "I02",
+   "C02",
+   "L02"
+  ],
+  "tone": "",
+  "sec": 114,
+  "mb": 7.7,
+  "minutes": 4.5,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261214_r2/20261214_r2_202612151020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/HVTuaAX3lZ4",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261214_r3": {
+  "postId": "20261214_r3",
+  "row": 244,
+  "blogTitle": "요즘 5060 세대가 은퇴 후 자산 관리와 여가 생활을 재설계할 때 참고하는 소비 패턴과 주거 형태 변화 기준",
+  "blogLink": "https://blog.naver.com/newcp2024/224515551273?fromRss=true&trackingCode=rss",
+  "made": "202612151020",
+  "status": "실패",
+  "fails": 1,
+  "lastReason": "장면표 실패"
  }
 }
