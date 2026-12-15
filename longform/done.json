@@ -2785,22 +2785,22 @@
   "row": 244,
   "blogTitle": "요즘 5060 세대가 은퇴 후 자산 관리와 여가 생활을 재설계할 때 참고하는 소비 패턴과 주거 형태 변화 기준",
   "blogLink": "https://blog.naver.com/newcp2024/224515551273?fromRss=true&trackingCode=rss",
-  "made": "202612151941",
+  "made": "202612152202",
   "status": "만듦",
-  "title": "은퇴 후 생활비와 집, 요즘 시니어 트렌드는?",
-  "tries": 2,
+  "title": "은퇴 후 생활비와 집, 어떻게 설계할까요?",
+  "tries": 1,
   "match": {
    "딱맞음": 2,
    "비슷함": 6,
    "대체": 1
   },
   "alt": [
-   "1번 장면: 원한 그림 \"은퇴 후 생활을 고민하는 어르신\" → 쓴 그림 E08 혈압 재기"
+   "1번 장면: 원한 그림 \"은퇴 후 생활을 고민하는 시니어\" → 쓴 그림 E08 혈압 재기"
   ],
   "imgs": [
    "E08",
-   "B02",
-   "H11",
+   "B11",
+   "C13",
    "D02",
    "I07",
    "J12",
@@ -2809,14 +2809,12 @@
    "L01"
   ],
   "tone": "",
-  "sec": 133,
-  "mb": 8.5,
-  "minutes": 5.5,
-  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261214_r3/20261214_r3_202612151941.mp4",
-  "youtube": "",
-  "youtubeOld": "https://youtu.be/NxU48Ldr6wY (12/15 음성 고쳐 다시 만듦 — 옛 영상은 비공개로 돌림)",
+  "sec": 129,
+  "mb": 8.6,
+  "minutes": 4.1,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261214_r3/20261214_r3_202612152202.mp4",
+  "youtube": "https://youtu.be/f1_mQAB66PU",
   "ytNote": "",
-  "fails": 0,
-  "caption": "202612152147 시각 맞춘 자막"
+  "fails": 0
  }
 }
