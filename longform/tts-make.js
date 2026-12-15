@@ -134,7 +134,12 @@ function sino(n) {
   return parts.join(' ');
 }
 function speakable(text) {
-  return String(text).replace(/\d{1,3}(?:,\d{3})+(?!\.\d)|\d{5,}(?![.,]\d)/g, (m) => {
+  // 12/15 쇼츠창(비광도기님 승인): "8.1%p"를 "퍼센트 피"로 읽음(음성 받아쓰기 longform/asr/20261214_r3.txt) → "퍼센트포인트"로,
+  // "96.0%"처럼 소수점 뒤가 0뿐이면 "96%"로 읽게 함. 자막은 그대로
+  return String(text)
+    .replace(/%p(?![A-Za-z])/g, '%포인트')
+    .replace(/(\d)\.0+(?=\s*%)/g, '$1')
+    .replace(/\d{1,3}(?:,\d{3})+(?!\.\d)|\d{5,}(?![.,]\d)/g, (m) => {
     const n = parseInt(m.replace(/,/g, ''), 10);
     return Number.isSafeInteger(n) ? sino(n) : m;
   });
