@@ -36,8 +36,6 @@ const ONLY = pickArg('--only', process.env.ONLY_POST || '') || '';
 const MAX_POSTS = Number(pickArg('--max', process.env.MAX_POSTS || '4')) || 4;
 const NO_MAIL = argv.includes('--no-mail');
 const UPLOAD_IDS = String(pickArg('--upload', process.env.UPLOAD_IDS || '') || '').split(/[\s,]+/).filter((x) => /^\d{8}_r\d+$/.test(x));   // 손 올리기 (11/26)
-const CAPTION_IDS = String(pickArg('--caption', process.env.CAPTION_IDS || '') || '').split(/[\s,]+/).filter((x) => /^\d{8}_r\d+$/.test(x) || x === 'all');   // 자막만 올리기 (12/15)
-const CAP_MAX = 10;                                        // 자막만 올리기 한 번에 이만큼까지(자막 1편 = 유튜브 하루 한도 400 — 매일 실행 몫을 남김)
 const RUN_EVENT = process.env.RUN_EVENT || '';                 // schedule = 예비 예약 실행 (11/5 — 본 실행은 GAS가 부름)
 const START_ID = process.env.START_ID || '20261105';     // 이 날짜(글 번호 앞 8자리)부터 만듦 — 그 앞 밀린 글은 건너뜀 (11/4 비광도기님 확인)
 const VOICE = 'ko-KR-Chirp3-HD-Algieba';
@@ -195,17 +193,11 @@ function ytUpload(mp4, job) {
   const descFile = path.join(HERE, 'jobs', id, 'yt_desc.txt');
   fs.writeFileSync(descFile, `${title}\n\n블로그 글을 바탕으로 정리한 설명 영상입니다.\n영상 속 그림과 목소리는 AI로 만들었습니다.\n`, 'utf8');
   const args = ['yt_upload.py', '--file', mp4, '--title', title, '--desc-file', descFile];
-  // 12/15 쇼츠창: 유튜브 자막도 같이 — 영상 만들 때 생긴 .srt가 있으면 그것, 없으면(손 올리기) 장면표 대본을 시각 없이 보냄
+  // 12/15 쇼츠창: 유튜브 자막도 같이 — 영상 만들 때 생긴 .srt(시각 든 자막)가 있을 때만 보냄
+  // .srt가 없으면(손 올리기) 자막은 보내지 않음 — 시각 없는 대본 글은 한국어에서 유튜브가 못 받음(12/15 실측: failed · unknownFormat). 자막은 caption-fix 실행으로 따로
   const srt = mp4.replace(/\.mp4$/, '.srt');
-  if (fs.existsSync(srt)) args.push('--srt', srt);
-  else {
-    const sc = readJson(path.join(HERE, 'jobs', id, 'scenes.json'), null);
-    if (sc && Array.isArray(sc.scenes)) {
-      const tf = path.join(HERE, 'jobs', id, 'yt_transcript.txt');
-      fs.writeFileSync(tf, sc.scenes.map((s) => String(s.narration || '').trim()).filter(Boolean).join('\n') + '\n', 'utf8');
-      args.push('--transcript', tf);
-    }
-  }
+  const hasSrt = fs.existsSync(srt);
+  if (hasSrt) args.push('--srt', srt);
   if (YT_MODE === 'dry') args.push('--dry-run');
   log(`▶ ${id} 유튜브${YT_MODE === 'dry' ? ' 시험(올리지 않음)' : ' 올리기'}`);
   ytSent += 1;
@@ -221,6 +213,7 @@ function ytUpload(mp4, job) {
     return { url: '', note: `유튜브 실패: ${res.error}` };
   }
   if (res.dry) return { url: '', note: '유튜브 시험 통과 — 열쇠 맞음, 올리지 않음' };
+  if (!hasSrt) return { url: res.url, note: '자막은 아직 없음 — 자막 맞추기(caption-fix)로 따로 붙일 것' };
   return { url: res.url, note: res.caption && !/^자막 올림/.test(res.caption) ? res.caption : '' };
 }
 
@@ -339,69 +332,6 @@ async function uploadOnly() {
   process.exit(nFail ? 1 : 0);
 }
 
-// ── 자막만 올리기 (12/15, 쇼츠창 — 비광도기님 승인) ─────────────────────
-// 이미 유튜브에 올린 긴 영상에 우리 자막(장면표 대본, 맞춤법대로)을 붙임 — 유튜브 자동 자막이 소리 나는 대로 적는 문제
-// 시각은 유튜브가 소리에 맞춰 붙임(sync). 영상은 내려받지 않음
-// CAPTION_IDS=20261214_r3,20261213_r3 또는 all(올린 글 중 자막 안 붙인 것, 오래된 것부터) · 한 번에 CAP_MAX편까지
-// 이미 붙인 글(done.json의 caption 기록)은 다시 붙이지 않음 — 같은 자막이 두 개 생기지 않게
-// yt 칸이 dry면 대본만 준비해 보고 올리지 않음
-async function captionOnly() {
-  const done = readJson(DONE_FILE, {});
-  let ids = CAPTION_IDS.filter((x) => x !== 'all');
-  if (CAPTION_IDS.includes('all')) ids = Object.keys(done).filter((k) => done[k] && done[k].youtube && !done[k].caption).sort();
-  log(`=== 자막만 올리기 · ${kstNow()} KST · ${ids.length}편 · 유튜브 ${YT_MODE} ===`);
-  const L = [`긴 영상 자막만 올리기 ${kstNow()} KST — ${YT_MODE === 'dry' ? '시험(대본만 준비, 올리지 않음)' : '올림'} · 대상 ${ids.length}편 · 한 번에 ${CAP_MAX}편까지`, ''];
-  let nOk = 0;
-  let nFail = 0;
-  let nSent = 0;
-  let stop = '';
-  for (const id of ids) {
-    const prev = done[id];
-    const line = (t) => { L.push(`■ ${id} · ${t}`); log(`— ${id}: ${t}`); };
-    if (!prev) { line('만든 기록(done.json)이 없음 — 건너뜀'); nFail += 1; continue; }
-    if (!prev.youtube) { line('유튜브에 올린 기록이 없음 — 건너뜀'); continue; }
-    if (prev.caption) { line(`이미 자막 붙임(${prev.caption}) — 건너뜀`); continue; }
-    if (stop) { line(`${stop} — 다음에`); continue; }
-    if (nSent >= CAP_MAX) { line(`한 번에 ${CAP_MAX}편까지 — 다음 실행에`); continue; }
-    const vid = (String(prev.youtube).match(/youtu\.be\/([\w-]{6,})/) || [])[1];
-    if (!vid) { line(`유튜브 주소에서 영상 번호를 못 읽음 (${prev.youtube})`); nFail += 1; continue; }
-    const sc = readJson(path.join(HERE, 'jobs', id, 'scenes.json'), null);
-    if (!sc || !Array.isArray(sc.scenes)) { line('장면표(scenes.json)가 없음 — 건너뜀'); nFail += 1; continue; }
-    const text = sc.scenes.map((s) => String(s.narration || '').trim()).filter(Boolean).join('\n');
-    if (text.length < 50) { line(`대본이 너무 짧음(${text.length}자) — 건너뜀`); nFail += 1; continue; }
-    const tf = path.join(HERE, 'jobs', id, 'yt_transcript.txt');
-    fs.writeFileSync(tf, text + '\n', 'utf8');
-    if (YT_MODE === 'dry') { line(`시험 — 대본 ${text.length}자 준비됨 · ${prev.youtube} · 올리지 않음`); continue; }
-    nSent += 1;
-    const r = spawnSync('python3', ['yt_upload.py', '--caption-only', '--video-id', vid, '--title', id, '--transcript', tf], { cwd: HERE, encoding: 'utf8', timeout: 5 * 60 * 1000 });
-    const outText = String(r.stdout || '');
-    process.stdout.write(outText);
-    if (r.stderr) process.stdout.write(String(r.stderr).split('\n').slice(-5).join('\n') + '\n');
-    let res = null;
-    try { res = JSON.parse(outText.trim().split('\n').pop()); } catch (e) { /* 아래에서 처리 */ }
-    if (res && res.ok) {
-      nOk += 1;
-      done[id] = { ...prev, caption: `${RUN} 자막만 올리기` };
-      fs.writeFileSync(DONE_FILE, JSON.stringify(done, null, 1), 'utf8');
-      line(`${res.caption} · ${prev.youtube}`);
-    } else {
-      nFail += 1;
-      const msg = res ? String(res.caption || res.error || '') : `결과를 못 읽음 (끝 코드 ${r.status})`;
-      line(msg);
-      if (/권한이 없음/.test(msg)) stop = '열쇠에 자막 권한이 없어 멈춤';
-      else if (/quota/i.test(msg)) stop = '유튜브 하루 한도에 걸려 멈춤';
-    }
-  }
-  const subject = `자막만 올리기 ${kstNow().slice(0, 10)} — ${YT_MODE === 'dry' ? '시험 ' : ''}붙임 ${nOk}편 · 못 붙임 ${nFail}편`;
-  const mail = L.join('\n');
-  console.log(`\n----- 메일 -----\n${subject}\n${mail}\n----------------`);
-  if (!NO_MAIL) {
-    try { await gas({ action: 'longform_result', subject, text: mail }, 60 * 1000); log('결과 메일 보냄'); } catch (e) { log(`결과 메일 실패: ${e.message}`); }
-  }
-  log(`=== 자막만 올리기 끝 — 붙임 ${nOk} · 못 붙임 ${nFail} ===`);
-  process.exit(nFail ? 1 : 0);
-}
-
 function mailText(results, skipped, info) {
   const L = [];
   const mode = YT_MODE === '1' ? '유튜브 자동 업로드 켬' : YT_MODE === 'dry' ? '유튜브 시험(열쇠만 확인, 올리지 않음)' : '그림자 운행(유튜브에 올리지 않음)';
@@ -431,7 +361,6 @@ function mailText(results, skipped, info) {
 }
 
 (async () => {
-  if (CAPTION_IDS.length) { await captionOnly(); return; }   // 12/15 자막만 올리기
   if (UPLOAD_IDS.length) { await uploadOnly(); return; }
   log(`=== run_daily · ${kstNow()} KST · 시작일 ${START_ID} · 한 번에 ${MAX_POSTS}편까지${ONLY ? ` · 이 글만 ${ONLY}` : ''} ===`);
   let jobs;
