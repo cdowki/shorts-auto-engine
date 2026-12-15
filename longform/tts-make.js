@@ -133,16 +133,27 @@ function sino(n) {
   });
   return parts.join(' ');
 }
+// 소수·퍼센트를 한글 읽기로 — "74.7" → "칠십사 점 칠", "96.0" → "구십육" (12/15 쇼츠창)
+function readNum(str) {
+  const [ip, dp = ''] = String(str).replace(/,/g, '').split('.');
+  const n = parseInt(ip, 10);
+  let out = Number.isSafeInteger(n) ? sino(n) : ip;
+  const d = dp.replace(/0+$/, '');
+  if (d) out += ` 점 ${d.split('').map((c) => (c === '0' ? '영' : DIGIT[Number(c)])).join('')}`;
+  return out;
+}
 function speakable(text) {
-  // 12/15 쇼츠창(비광도기님 승인): "8.1%p"를 "퍼센트 피"로 읽음(음성 받아쓰기 longform/asr/20261214_r3.txt) → "퍼센트포인트"로,
-  // "96.0%"처럼 소수점 뒤가 0뿐이면 "96%"로 읽게 함. 자막은 그대로
+  // 12/15 쇼츠창(비광도기님 승인): 20261214_r3에서 "74.7%가" 뒤 소리가 한 번 더 붙고 "96.0%"·"52.0%"가 이상하게 들리고
+  // "8.1%p"를 "퍼센트 피"로 읽음(비광도기님 들어 보고 지적 · longform/asr/20261214_r3.txt) → 퍼센트·소수를 글자로 풀어 읽힘.
+  // 가운뎃점(근로·사업소득)은 띄어 읽게. 자막은 그대로
   return String(text)
-    .replace(/%p(?![A-Za-z])/g, '%포인트')
-    .replace(/(\d)\.0+(?=\s*%)/g, '$1')
+    .replace(/·/g, ' ')
+    .replace(/(\d[\d,]*(?:\.\d+)?)\s*%p(?![A-Za-z])/g, (m, n) => `${readNum(n)} 퍼센트포인트`)
+    .replace(/(\d[\d,]*(?:\.\d+)?)\s*%/g, (m, n) => `${readNum(n)} 퍼센트`)
     .replace(/\d{1,3}(?:,\d{3})+(?!\.\d)|\d{5,}(?![.,]\d)/g, (m) => {
-    const n = parseInt(m.replace(/,/g, ''), 10);
-    return Number.isSafeInteger(n) ? sino(n) : m;
-  });
+      const n = parseInt(m.replace(/,/g, ''), 10);
+      return Number.isSafeInteger(n) ? sino(n) : m;
+    });
 }
 
 // 쉼표 뒤에서 구절로 나눔 (쉼표는 구절 끝에 그대로 둠)
