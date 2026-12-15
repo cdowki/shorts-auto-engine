@@ -79,7 +79,7 @@ def upload_to_youtube(file_path, title, description="", tags_text="", privacy=YO
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=['https://www.googleapis.com/auth/youtube.upload']
+        # 12/15 쇼츠창(비광도기님 승인): 권한 범위를 정해 두지 않음 — 열쇠를 받을 때 허락한 권한(올리기·자막)을 그대로 씀
     )
     youtube = build('youtube', 'v3', credentials=credentials)
 
@@ -123,10 +123,30 @@ def upload_to_youtube(file_path, title, description="", tags_text="", privacy=YO
         link = f"https://youtu.be/{video_id}"
         print(f"✅ 유튜브 업로드 성공: {link}")
         print(f"   제목: {yt_title}")
+        upload_caption(youtube, video_id, file_path)
         return link
     except Exception as e:
         print(f"❌ 유튜브 업로드 실패: {e}")
         return ""
+
+
+def upload_caption(youtube, video_id, file_path):
+    """영상과 같은 글·시각의 자막(.srt — 새 틀 숏폼을 만들 때 같이 생김)을 유튜브 자막으로 올림.
+    유튜브 자동 자막이 소리 나는 대로 적는 문제를 막음 (12/15 쇼츠창, 비광도기님 승인).
+    .srt가 없거나(예전 방식으로 만든 날) 올리기가 실패해도 쇼츠 발행은 그대로 진행"""
+    srt = os.path.splitext(file_path)[0] + '.srt'
+    if not (os.path.exists(srt) and os.path.getsize(srt) > 20):
+        print("ℹ️ 자막 파일(.srt)이 없어 유튜브 자막은 올리지 않습니다(자동 자막만 나옴).")
+        return False
+    try:
+        body = {'snippet': {'videoId': video_id, 'language': 'ko', 'name': '한국어', 'isDraft': False}}
+        media = MediaFileUpload(srt, mimetype='application/octet-stream', resumable=False)
+        youtube.captions().insert(part='snippet', body=body, media_body=media, sync=False).execute()
+        print("✅ 유튜브 자막 올림(영상과 같은 글·시각)")
+        return True
+    except Exception as e:
+        print(f"⚠️ 유튜브 자막 못 올림 — 쇼츠는 정상: {str(e)[:150]}")
+        return False
 
 
 # ---------- 시트 콜백 ----------
