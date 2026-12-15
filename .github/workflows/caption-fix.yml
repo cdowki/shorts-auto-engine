@@ -7,10 +7,12 @@ name: Caption Fix (timed captions for uploaded longform)
 # 유튜브 하루 한도: 자막 목록 50 · 영상 정보 1 · 자막 올리기 400~450 (한 번에 10편까지)
 
 on:
+  schedule:
+    - cron: '43 9 * * *'   # 매일 18:43 KST — 유튜브 하루 한도가 17:00 KST에 새로 시작된 뒤, 지난 긴 영상 8편씩(posts=auto · upload) — 12/15 비광도기님 승인
   workflow_dispatch:
     inputs:
       posts:
-        description: '글 번호 (예: 20261214_r3 · 여러 편은 쉼표로, 한 번에 10편까지)'
+        description: '글 번호 (예: 20261214_r3 · 여러 편은 쉼표로, 한 번에 10편까지 · auto = 남은 글 8편)'
         required: true
         default: ''
       mode:
@@ -52,8 +54,8 @@ jobs:
 
       - name: 자막 맞추기
         env:
-          POSTS: ${{ github.event.inputs.posts }}
-          MODE: ${{ github.event.inputs.mode }}
+          POSTS: ${{ github.event.inputs.posts || 'auto' }}
+          MODE: ${{ github.event.inputs.mode || 'upload' }}
           MODEL: ${{ github.event.inputs.model }}
           GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
