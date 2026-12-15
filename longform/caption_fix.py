@@ -29,6 +29,7 @@ KST = timezone(timedelta(hours=9))
 MIN_MATCH = 0.80        # 대본 글자 중 받아쓰기와 맞은 비율이 이보다 낮으면 올리지 않음
 MAX_LEN_GAP = 1.5       # 릴리스 영상과 유튜브 영상 길이 차이(초)가 이보다 크면 올리지 않음(다른 판일 수 있음)
 CUE_MAX = 34            # 자막 한 줄 묶음 최대 글자 수(쉼표 구절을 이만큼까지 묶음)
+AUTO_MAX = 8            # 매일 예약(--posts auto)이 한 번에 처리하는 편수 — 유튜브 하루 한도 10,000 중 자막 1편 약 550 (12/15 실측)
 
 
 def now():
@@ -212,8 +213,8 @@ def transcribe(wav, model_name):
     return words, float(info.duration)
 
 
-def one(post, mode, model_name, done, yt):
-    lines = [f'# {post} 자막 맞추기 ({mode}, {now()} KST)']
+def one(post, mode, model_name, done, yt, auto=False):
+    lines = [f'# {post} 자막 맞추기 ({mode}{" · 매일 예약" if auto else ""}, {now()} KST)']
     rec = done.get(post) or {}
     url = rec.get('youtube', '')
     vid = (re.search(r'youtu\.be/([\w-]{6,})', url) or [None, None])[1]
@@ -232,6 +233,11 @@ def one(post, mode, model_name, done, yt):
     lines.append(f'유튜브 영상 길이 {yt_sec}초 · 영상 언어 {lang or "(정해지지 않음)"}')
     if mode == 'check':
         return True, lines
+    # 매일 예약: 우리 한국어 자막이 이미 제공 중이면(새 영상은 올릴 때 .srt가 같이 감) 다시 올리지 않고 기록만
+    if auto and mode == 'upload' and any(t['kind'] != 'asr' and (t['lang'] or '').startswith('ko') and t['status'] == 'serving' for t in tracks):
+        rec['caption'] = f"{datetime.now(KST).strftime('%Y%m%d%H%M')} 이미 있음(올린 때 같이 감)"
+        done[post] = rec
+        return True, lines + ['우리 자막이 이미 제공 중 — 다시 올리지 않음']
 
     sp = os.path.join(HERE, 'jobs', post, 'scenes.json')
     if not os.path.exists(sp):
@@ -267,6 +273,8 @@ def one(post, mode, model_name, done, yt):
         lines.append('만들기만 함 — 유튜브에 안 올림')
         return ok_up, lines
     if not ok_up:
+        rec['captionFail'] = f"{datetime.now(KST).strftime('%Y%m%d%H%M')} {lines[-1][:80]}"   # 매일 예약이 같은 글에서 막혀 맴돌지 않게
+        done[post] = rec
         return False, lines
 
     from googleapiclient.http import MediaFileUpload
@@ -297,19 +305,34 @@ def main():
     ap.add_argument('--mode', default='make', choices=['check', 'make', 'upload'])
     ap.add_argument('--model', default='medium')
     a = ap.parse_args()
-    posts = [x for x in re.split(r'[\s,]+', a.posts) if re.fullmatch(r'\d{8}_r\d+', x)][:10]
+    done_path = os.path.join(HERE, 'done.json')
+    done = json.load(open(done_path, encoding='utf-8'))
+    auto = a.posts.strip().lower() in ('', 'auto')
+    if auto:
+        # 매일 예약(12/15 비광도기님 승인): 유튜브에 올렸고 아직 자막 기록·실패 기록이 없는 글을 오래된 것부터 AUTO_MAX편
+        posts = sorted(k for k, v in done.items() if v.get('youtube') and not v.get('caption') and not v.get('captionFail'))[:AUTO_MAX]
+        print(f'매일 예약 — 남은 대상 중 이번에 {len(posts)}편: {", ".join(posts) or "없음"}')
+        if not posts:
+            print('할 일 없음 — 지난 긴 영상 자막 모두 끝')
+            sys.exit(0)
+    else:
+        posts = [x for x in re.split(r'[\s,]+', a.posts) if re.fullmatch(r'\d{8}_r\d+', x)][:10]
     if not posts:
         print('글 번호가 없음')
         sys.exit(1)
-    done_path = os.path.join(HERE, 'done.json')
-    done = json.load(open(done_path, encoding='utf-8'))
     yt = youtube()
     all_ok = True
+    stop = ''
     for p in posts:
+        if stop:
+            print(f'# {p} — {stop}, 다음 실행에')
+            continue
         try:
-            ok, lines = one(p, a.mode, a.model, done, yt)
+            ok, lines = one(p, a.mode, a.model, done, yt, auto=auto)
         except Exception as e:
             ok, lines = False, [f'# {p}', f'오류: {str(e)[:300]}']
+            if 'quota' in str(e).lower():
+                stop = '유튜브 하루 한도에 걸려 멈춤'
         all_ok = all_ok and ok
         text = '\n'.join(lines)
         print(text, flush=True)
