@@ -651,6 +651,7 @@ def voice_bounds(it, chunks):
 
 
 V_EXACT = [0, 0]   # [구절 경계에서 정확히 넘긴 수, 구절 안에서 음성인식으로 넘긴 수]
+SUB_TEXT = {}      # 장면별 자막 글과 시각 — 유튜브에 올릴 자막 파일(.srt)용 (12/15 쇼츠창)
 
 
 def voice_subs(i, sc):
@@ -682,6 +683,7 @@ def voice_subs(i, sc):
     for k, (t0, c) in enumerate(marks):
         t1 = marks[k + 1][0] if k + 1 < len(marks) else sc['sec']
         items.append((t0, t1 - 0.05, subtitle_layer(c)))
+        SUB_TEXT.setdefault(i, []).append((t0, t1 - 0.05, c))
     return items
 
 
@@ -727,6 +729,7 @@ for i, sc in enumerate(data):
         d0 = sc['sec'] * acc / tot
         acc += len(x)
         items.append((d0, sc['sec'] * acc / tot, subtitle_layer(x)))
+        SUB_TEXT.setdefault(i, []).append((d0, sc['sec'] * acc / tot, x))
     subs.append(items)
 card_cache = {}
 
@@ -913,5 +916,28 @@ if voice:
     os.remove(VOUT)
     os.remove(wav)
 print('done', TOTAL, 's')
+
+
+# 유튜브 자막 파일(.srt) — 영상 속 자막과 같은 글·같은 시각. 유튜브 자동 자막이 소리 나는 대로 적는 것을 막음 (12/15 비광도기님 승인)
+def _srt_t(x):
+    ms = int(round(max(0.0, x) * 1000))
+    h, ms = divmod(ms, 3600000)
+    m, ms = divmod(ms, 60000)
+    s, ms = divmod(ms, 1000)
+    return f'{h:02d}:{m:02d}:{s:02d},{ms:03d}'
+
+
+try:
+    srt_rows = []
+    for i in range(len(data)):
+        for d0, d1, txt in SUB_TEXT.get(i, []):
+            srt_rows.append((starts[i] + d0, starts[i] + d1, ' '.join(str(txt).split())))
+    srt_path = os.path.splitext(OUT)[0] + '.srt'
+    with open(srt_path, 'w', encoding='utf-8') as f:
+        for k, (a0, a1, txt) in enumerate(srt_rows, 1):
+            f.write(f'{k}\n{_srt_t(a0)} --> {_srt_t(max(a1, a0 + 0.3))}\n{txt}\n\n')
+    print('자막 파일:', srt_path, len(srt_rows), '줄', flush=True)
+except Exception as e:
+    print('자막 파일 못 만듦:', e, flush=True)
 if voice:
     print(f'자막 경계: 구절 경계(정확) {V_EXACT[0]}곳 · 구절 안(음성인식) {V_EXACT[1]}곳', flush=True)
