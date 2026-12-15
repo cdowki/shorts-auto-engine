@@ -2813,7 +2813,8 @@
   "mb": 8.5,
   "minutes": 5.5,
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261214_r3/20261214_r3_202612151941.mp4",
-  "youtube": "https://youtu.be/NxU48Ldr6wY",
+  "youtube": "",
+  "youtubeOld": "https://youtu.be/NxU48Ldr6wY (12/15 음성 고쳐 다시 만듦 — 옛 영상은 비공개로 돌림)",
   "ytNote": "",
   "fails": 0,
   "caption": "202612152147 시각 맞춘 자막"
