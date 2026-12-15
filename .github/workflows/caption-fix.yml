@@ -1,0 +1,76 @@
+name: Caption Fix (timed captions for uploaded longform)
+
+# 이미 올린 긴 영상에 시각을 맞춘 우리 자막(.srt) 붙이기 — 손 실행 전용 (쇼츠창 2026-12-15, 비광도기님 승인)
+# 시각 없이 대본만 보낸 자막(유튜브가 맞추는 방식)은 한국어에서 화면에 나오지 않아(12/15 실측) 시각을 우리가 붙임.
+# 릴리스 영상의 소리를 받아쓰기(faster-whisper, 깃허브 서버 · 비용 0)로 읽어 말하는 시각만 얻고, 글은 장면표 대본을 씀.
+# 결과: longform/captions/<글>.srt · <글>_미리보기.txt 를 저장소에 저장. mode=upload 일 때만 유튜브에 올림.
+# 유튜브 하루 한도: 자막 목록 50 · 영상 정보 1 · 자막 올리기 400~450 (한 번에 10편까지)
+
+on:
+  workflow_dispatch:
+    inputs:
+      posts:
+        description: '글 번호 (예: 20261214_r3 · 여러 편은 쉼표로, 한 번에 10편까지)'
+        required: true
+        default: ''
+      mode:
+        description: 'check = 유튜브 자막 목록만 · make = 자막 파일만 만듦(안 올림) · upload = 만들어서 유튜브에 올림'
+        required: true
+        default: 'make'
+      model:
+        description: '받아쓰기 모델 (medium 기본)'
+        required: false
+        default: 'medium'
+
+concurrency:
+  group: caption-fix
+  cancel-in-progress: false
+
+jobs:
+  caption:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - name: 코드 내려받기
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 파이썬 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 프로그램 설치
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q faster-whisper google-api-python-client google-auth
+
+      - name: 자막 맞추기
+        env:
+          POSTS: ${{ github.event.inputs.posts }}
+          MODE: ${{ github.event.inputs.mode }}
+          MODEL: ${{ github.event.inputs.model }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: python3 longform/caption_fix.py --posts "$POSTS" --mode "${MODE:-make}" --model "${MODEL:-medium}"
+
+      - name: 결과 저장
+        if: always()
+        run: |
+          git config user.name "longform-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add longform/captions longform/done.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "저장할 것 없음"; exit 0; fi
+          git commit -m "자막 맞추기 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST"
+          for i in 1 2 3; do
+            git pull --rebase && git push && break
+            sleep 5
+          done
