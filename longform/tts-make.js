@@ -142,14 +142,59 @@ function readNum(str) {
   if (d) out += ` 점 ${d.split('').map((c) => (c === '0' ? '영' : DIGIT[Number(c)])).join('')}`;
   return out;
 }
+// 숫자 사이 점 읽기 (12/16 쇼츠창, 비광도기님 승인 "넣고 다른 경우가 발생하면 추가하자")
+// 20261215_r2 음성 대조에서 "5·18"이 "오 십팔"로 읽힘 → 가운뎃점(·)과 마침표(.)를 경우별로 나눠 읽음. 자막은 그대로
+const MONTH_KO = { 6: '유', 10: '시' };
+// 역사 사건 이름 — 가운뎃점이면 늘, 마침표면 뒤에 사건 낱말이 올 때만. 10·26은 읽는 법이 갈려 날짜로 읽음
+const EVENTS = {
+  '2·28': '이이팔', '3·1': '삼일', '3·15': '삼일오', '4·3': '사삼', '4·16': '사일육', '4·19': '사일구', '5·16': '오일육', '5·18': '오일팔',
+  '6·10': '육십', '6·15': '육일오', '6·25': '육이오', '6·29': '육이구', '8·15': '팔일오', '10·26': '시월 이십육일', '12·12': '십이십이',
+};
+const EVENT_WORD = '(?:민주|혁명|전쟁|사변|사태|사건|의거|항쟁|선언|광복|운동|절|참사|정변|기념|묘역|유공|부상|희생|정신|당시|이후|이전)';
+const COUNTER_AFTER = '(?:등|인|월|일|년|개|호|급|대|세|위|차|단계|명|회|번|시|층|학년|분기|%|퍼센트|배|억|만|원|천)';
+function digitsKo(s) { return String(s).split('').map((c) => (c === '0' ? '공' : DIGIT[Number(c)])).join(''); }
+function monthKo(m) { return MONTH_KO[m] || sino(m); }
+function readDots(text) {
+  let t = String(text).replace(/[ㆍ‧∙]/g, '·');
+  // ① 역사 사건 이름
+  t = t.replace(new RegExp(`(?<![\\d.·])(\\d{1,2})·(\\d{1,2})(?![\\d·])(?!\\s*${COUNTER_AFTER})`, 'g'), (m, a, b) => EVENTS[`${a}·${b}`] || m);
+  t = t.replace(new RegExp(`(?<![\\d.·])(\\d{1,2})\\.(\\d{1,2})(?![\\d.])(?=\\s*${EVENT_WORD})`, 'g'), (m, a, b) => EVENTS[`${a}·${b}`] || m);
+  // ② 가운뎃점으로 이은 숫자
+  t = t.replace(/(?<![\d.])\d+(?:·\d+)+(?![\d.])(\s*(?:년대|대|세))?/g, (m, unit) => {
+    const nums = m.replace(unit || '', '').split('·');
+    const u = unit || '';
+    if (u && nums.every((x) => /^[1-9]0$/.test(x))) return `${nums.map((x, i) => (i > 0 && x[0] === '6' ? '륙' : DIGIT[Number(x[0])])).join('')}십${u.trim()}`;   // 50·60대 → 오륙십대
+    if (nums.some((x) => x.length >= 3)) return nums.map(digitsKo).join(' ') + u;                                                // 129·1355 → 일이구 일삼오오
+    const ko = nums.map((x) => sino(parseInt(x, 10)));
+    return (nums.every((x) => x.length === 1) ? ko.join('') : ko.join(' ')) + u;                                                 // 3·4등 → 삼사등 · 11·12월 → 십일 십이월
+  });
+  // ③ 마침표: 전화번호(점 두 개) → 날짜(네 자리 연도) → 연도 없는 날짜(까지·부터·~ 앞)
+  t = t.replace(/(?<![\d.])(\d{2,4})\.(\d{3,4})\.(\d{4})(?![\d.])/g, (m, a, b, c) => [a, b, c].map(digitsKo).join(' '));
+  t = t.replace(/(?<![\d.])((?:19|20)\d{2})\.(\d{1,2})(?:\.(\d{1,2}))?\.?(?![\d])/g, (m, y, mo, d) => {
+    const M = parseInt(mo, 10); const D = d ? parseInt(d, 10) : 0;
+    if (M < 1 || M > 12 || D > 31) return m;
+    return `${sino(parseInt(y, 10))}년 ${monthKo(M)}월${D ? ` ${sino(D)}일` : ''}${d && /\.$/.test(m) ? '.' : ''}`;   // 끝 마침표(문장 끝)는 남김
+  });
+  t = t.replace(/(?<![\d.])(\d{1,2})\.(\d{1,2})(?![\d.])(?=\s*(?:까지|부터|~|\())/g, (m, mo, d) => {
+    const M = parseInt(mo, 10); const D = parseInt(d, 10);
+    return M >= 1 && M <= 12 && D >= 1 && D <= 31 ? `${monthKo(M)}월 ${sino(D)}일` : m;
+  });
+  return t;
+}
 function speakable(text) {
   // 12/15 쇼츠창(비광도기님 승인): 20261214_r3에서 "74.7%가" 뒤 소리가 한 번 더 붙고 "96.0%"·"52.0%"가 이상하게 들리고
   // "8.1%p"를 "퍼센트 피"로 읽음(비광도기님 들어 보고 지적 · longform/asr/20261214_r3.txt) → 퍼센트·소수를 글자로 풀어 읽힘.
   // 가운뎃점(근로·사업소득)은 띄어 읽게. 자막은 그대로
-  return String(text)
+  // 12/16: 숫자 사이 점(5·18 · 3·4등 · 2026.12.16 · 15.4)은 readDots와 아래 소수 규칙이 먼저 처리
+  return readDots(text)
     .replace(/·/g, ' ')
     .replace(/(\d[\d,]*(?:\.\d+)?)\s*%p(?![A-Za-z])/g, (m, n) => `${readNum(n)} 퍼센트포인트`)
     .replace(/(\d[\d,]*(?:\.\d+)?)\s*%/g, (m, n) => `${readNum(n)} 퍼센트`)
+    .replace(/(\d[\d,]*\.\d+)(?=\s*퍼센트)/g, (m, n) => readNum(n))
+    .replace(/(?<![\d.])(\d[\d,]*)\.(\d+)(?![\d.])/g, (m, ip, dp) => {   // 나머지 소수는 쓴 대로: 5.4억 → 오 점 사 억 · 1.0 → 일 점 영
+      const n = parseInt(ip.replace(/,/g, ''), 10);
+      return Number.isSafeInteger(n) ? `${sino(n)} 점 ${dp.split('').map((c) => (c === '0' ? '영' : DIGIT[Number(c)])).join('')}` : m;
+    })
     .replace(/\d{1,3}(?:,\d{3})+(?!\.\d)|\d{5,}(?![.,]\d)/g, (m) => {
       const n = parseInt(m.replace(/,/g, ''), 10);
       return Number.isSafeInteger(n) ? sino(n) : m;
