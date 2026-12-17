@@ -801,7 +801,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261114_r2/20261114_r2_202611151020.mp4",
   "youtube": "https://youtu.be/Q-PnnQ1rZks",
   "ytNote": "손 올리기 202611271914 (전: 장면표가 3번째에야 통과 — 올리지 않음(2번째까지만 올림))",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612180103 시각 맞춘 자막"
  },
  "20261115_r2": {
   "postId": "20261115_r2",
@@ -837,7 +838,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261115_r2/20261115_r2_202611161020.mp4",
   "youtube": "https://youtu.be/MiJuWxqkB5M",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612180104 시각 맞춘 자막"
  },
  "20261116_r3": {
   "postId": "20261116_r3",
@@ -871,7 +873,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261116_r3/20261116_r3_202611171020.mp4",
   "youtube": "https://youtu.be/QFMuXKEBgKw",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612180104 시각 맞춘 자막"
  },
  "20261117_r2": {
   "postId": "20261117_r2",
@@ -905,7 +908,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261117_r2/20261117_r2_202611181940.mp4",
   "youtube": "https://youtu.be/H-nyOARPhf8",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612180105 시각 맞춘 자막"
  },
  "20261119_r1": {
   "postId": "20261119_r1",
@@ -939,7 +943,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261119_r1/20261119_r1_202611201020.mp4",
   "youtube": "https://youtu.be/9LWCNLvK6qA",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612180105 시각 맞춘 자막"
  },
  "20261119_r2": {
   "postId": "20261119_r2",
@@ -974,7 +979,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/63kG1wtXXl8",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612180106 시각 맞춘 자막"
  },
  "20261120_r2": {
   "postId": "20261120_r2",
@@ -1008,7 +1014,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261120_r2/20261120_r2_202611211021.mp4",
   "youtube": "https://youtu.be/asN_6rR9j8g",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612180107 시각 맞춘 자막"
  },
  "20261120_r3": {
   "postId": "20261120_r3",
@@ -1043,7 +1050,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 ETIMEDOUT)",
   "youtube": "https://youtu.be/ugBwymJWw1M",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612180107 시각 맞춘 자막"
  },
  "20261121_r3": {
   "postId": "20261121_r3",
