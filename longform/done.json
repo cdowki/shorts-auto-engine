@@ -2903,5 +2903,42 @@
   "youtube": "https://youtu.be/3DocvEBdq88",
   "ytNote": "",
   "fails": 0
+ },
+ "20261216_r1": {
+  "postId": "20261216_r1",
+  "row": 249,
+  "blogTitle": "노인 연령 기준, 기초연금과 지하철 무료 승차 혜택 적용 시점 따져보기",
+  "blogLink": "https://blog.naver.com/newcp2024/224518768927?fromRss=true&trackingCode=rss",
+  "made": "202612171020",
+  "status": "만듦",
+  "title": "노인 연령 기준, 기초연금과 지하철 무료는 언제부터?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 2,
+   "비슷함": 6,
+   "대체": 1
+  },
+  "alt": [
+   "5번 장면: 원한 그림 \"달력 보며 신청 시기 확인\" → 쓴 그림 A20 노트북 조회"
+  ],
+  "imgs": [
+   "D03",
+   "A04",
+   "B09",
+   "A02",
+   "A20",
+   "B13",
+   "C04",
+   "A06",
+   "B15"
+  ],
+  "tone": "",
+  "sec": 121,
+  "mb": 7.6,
+  "minutes": 4.1,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261216_r1/20261216_r1_202612171020.mp4",
+  "youtube": "https://youtu.be/meAAyezEMII",
+  "ytNote": "",
+  "fails": 0
  }
 }
