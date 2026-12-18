@@ -2948,5 +2948,114 @@
   "youtube": "https://youtu.be/meAAyezEMII",
   "ytNote": "",
   "fails": 0
+ },
+ "20261217_r1": {
+  "postId": "20261217_r1",
+  "row": 252,
+  "blogTitle": "기초생활수급자 인터넷 신청, 주민센터 안 가도 될까? 복지로에서 되는 주거·교육·장제급여와 30일 안 결과 통지",
+  "blogLink": "https://blog.naver.com/newcp2024/224520168241?fromRss=true&trackingCode=rss",
+  "made": "202612181020",
+  "status": "만듦",
+  "title": "기초생활수급자 인터넷 신청, 주민센터 안 가도 될까?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 2,
+   "비슷함": 6,
+   "대체": 1
+  },
+  "alt": [
+   "1번 장면: 원한 그림 \"복지로 화면으로 신청하는 모습\" → 쓴 그림 J05 우편함"
+  ],
+  "imgs": [
+   "J05",
+   "A03",
+   "L03",
+   "B12",
+   "A27",
+   "B05",
+   "B10",
+   "A26",
+   "B08"
+  ],
+  "tone": "",
+  "sec": 117,
+  "mb": 7.8,
+  "minutes": 3.5,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261217_r1/20261217_r1_202612181020.mp4",
+  "youtube": "https://youtu.be/HEAwumJ81FE",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261217_r2": {
+  "postId": "20261217_r2",
+  "row": 251,
+  "blogTitle": "만 65세 이상 취업 지원금, 퇴직 후 다시 일할 때 놓치기 쉬운 국민취업지원제도 수당 신청 조건",
+  "blogLink": "https://blog.naver.com/newcp2024/224520198146?fromRss=true&trackingCode=rss",
+  "made": "202612181020",
+  "status": "만듦",
+  "title": "65세 넘어도 취업 지원금, 받을 수 있을까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 3,
+   "비슷함": 6,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "D09",
+   "C15",
+   "A05",
+   "I02",
+   "B16",
+   "A08",
+   "A07",
+   "A12",
+   "L02"
+  ],
+  "tone": "",
+  "sec": 106,
+  "mb": 6.8,
+  "minutes": 4.1,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261217_r2/20261217_r2_202612181020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/O5uVAmSA00A",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261217_r3": {
+  "postId": "20261217_r3",
+  "row": 250,
+  "blogTitle": "노란우산공제, 1인 사업가와 프리랜서가 폐업 공제금을 찾아갈 때 알아야 할 세금과 지급 기준",
+  "blogLink": "https://blog.naver.com/newcp2024/224520227420?fromRss=true&trackingCode=rss",
+  "made": "202612181020",
+  "status": "만듦",
+  "title": "노란우산공제, 폐업하면 세금은 어떻게 될까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 3,
+   "비슷함": 6,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "I08",
+   "L05",
+   "A28",
+   "A09",
+   "F01",
+   "B06",
+   "B21",
+   "D06",
+   "A13"
+  ],
+  "tone": "",
+  "sec": 112,
+  "mb": 7.4,
+  "minutes": 3.8,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261217_r3/20261217_r3_202612181020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/PUuJO745ZxQ",
+  "ytNote": "",
+  "fails": 0
  }
 }
