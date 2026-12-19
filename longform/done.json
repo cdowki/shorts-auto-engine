@@ -3065,5 +3065,116 @@
   "youtube": "https://youtu.be/PUuJO745ZxQ",
   "ytNote": "",
   "fails": 0
+ },
+ "20261218_r1": {
+  "postId": "20261218_r1",
+  "row": 255,
+  "blogTitle": "정년 퇴직 후 5060 직원이 촉탁직 재고용 계약할 때 임금 깎이는 비율과 국민연금 감액 기준",
+  "blogLink": "https://blog.naver.com/newcp2024/224521544040?fromRss=true&trackingCode=rss",
+  "made": "202612191020",
+  "status": "만듦",
+  "title": "촉탁직 재고용, 임금은 얼마나 깎이고 연금은 줄까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 4,
+   "비슷함": 4,
+   "대체": 1
+  },
+  "alt": [
+   "1번 장면: 원한 그림 \"계약서 앞에서 저울질하는 모습\" → 쓴 그림 H08 안전 저울"
+  ],
+  "imgs": [
+   "H08",
+   "L07",
+   "A24",
+   "B01",
+   "A15",
+   "A21",
+   "A25",
+   "F08",
+   "B20"
+  ],
+  "tone": "",
+  "sec": 117,
+  "mb": 7.8,
+  "minutes": 3.1,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261218_r1/20261218_r1_202612191020.mp4",
+  "youtube": "https://youtu.be/9RyhI6nmvZ4",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261218_r2": {
+  "postId": "20261218_r2",
+  "row": 254,
+  "blogTitle": "퇴직 후 피부양자 탈락한 5060이 직장가입자 건강보험료 임의계속가입 신청해 매달 내는 비용 줄이는 조건",
+  "blogLink": "https://blog.naver.com/newcp2024/224521567907?fromRss=true&trackingCode=rss",
+  "made": "202612191020",
+  "status": "만듦",
+  "title": "퇴직 후 건보료, 임의계속가입 조건은?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 1,
+   "비슷함": 7,
+   "대체": 1
+  },
+  "alt": [
+   "9번 장면: 원한 그림 \"체크 목록을 점검하며 상담\" → 쓴 그림 C09 헤드셋 상담원"
+  ],
+  "imgs": [
+   "C08",
+   "A22",
+   "C03",
+   "K04",
+   "B18",
+   "A18",
+   "A16",
+   "B14",
+   "C09"
+  ],
+  "tone": "",
+  "sec": 108,
+  "mb": 7.3,
+  "minutes": 3.1,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261218_r2/20261218_r2_202612191020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/SK-M1YuMz8g",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261218_r3": {
+  "postId": "20261218_r3",
+  "row": 253,
+  "blogTitle": "보유 주택 공시가격 바뀔 때 1세대 1주택 5060이 내야 할 종합부동산세 과세 표준과 공제액 계산 기준",
+  "blogLink": "https://blog.naver.com/newcp2024/224521592806?fromRss=true&trackingCode=rss",
+  "made": "202612191020",
+  "status": "만듦",
+  "title": "1주택 종부세 과세표준, 어떻게 계산할까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 4,
+   "비슷함": 5,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "G01",
+   "G08",
+   "B17",
+   "A23",
+   "A17",
+   "D05",
+   "L06",
+   "B13",
+   "B15"
+  ],
+  "tone": "",
+  "sec": 109,
+  "mb": 7.5,
+  "minutes": 3.1,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261218_r3/20261218_r3_202612191020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/_stI5ccZYDk",
+  "ytNote": "",
+  "fails": 0
  }
 }
