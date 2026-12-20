@@ -1682,7 +1682,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 ETIMEDOUT)",
   "youtube": "https://youtu.be/TNZv9T3xbOo",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612210028 시각 맞춘 자막"
  },
  "20261129_r3": {
   "postId": "20261129_r3",
@@ -1718,7 +1719,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 ETIMEDOUT)",
   "youtube": "https://youtu.be/9THLvrrGOps",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612210029 시각 맞춘 자막"
  },
  "20261130_r2": {
   "postId": "20261130_r2",
@@ -1753,7 +1755,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261130_r2/20261130_r2_202612011020.mp4",
   "youtube": "https://youtu.be/g6WK1IRy24U",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612210031 시각 맞춘 자막"
  },
  "20261130_r3": {
   "postId": "20261130_r3",
@@ -1789,7 +1792,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/9LyF2O8n0FI",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612210032 시각 맞춘 자막"
  },
  "20261201_r1": {
   "postId": "20261201_r1",
@@ -1824,7 +1828,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261201_r1/20261201_r1_202612021020.mp4",
   "youtube": "https://youtu.be/9vKMB4Fsvyo",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612210033 시각 맞춘 자막"
  },
  "20261201_r2": {
   "postId": "20261201_r2",
@@ -1862,7 +1867,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/hPgASAHqRG4",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612210034 시각 맞춘 자막"
  },
  "20261201_r3": {
   "postId": "20261201_r3",
@@ -1898,7 +1904,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/oupkJmpN-nw",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612210036 시각 맞춘 자막"
  },
  "20261202_r1": {
   "postId": "20261202_r1",
@@ -1933,7 +1940,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261202_r1/20261202_r1_202612031002.mp4",
   "youtube": "https://youtu.be/MbCWEyiZ4wA",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "captionFail": "202612210037 릴리스 영상(109.6초)과 유튜브 영상(104초) 길이가 다름 — 다른 판일 수 있어 올리지 않음"
  },
  "20261202_r2": {
   "postId": "20261202_r2",
