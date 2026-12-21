@@ -3192,5 +3192,114 @@
   "youtube": "https://youtu.be/_stI5ccZYDk",
   "ytNote": "",
   "fails": 0
+ },
+ "20261220_r1": {
+  "postId": "20261220_r1",
+  "row": 258,
+  "blogTitle": "국비지원 직업훈련 과정, 5060 구직자가 내일배움카드 발급받아 본인부담금 줄이며 자격증 취득하는 절차",
+  "blogLink": "https://blog.naver.com/newcp2024/224523792592?fromRss=true&trackingCode=rss",
+  "made": "202612211021",
+  "status": "만듦",
+  "title": "5060도 내일배움카드로 국비지원 훈련 받을 수 있을까요?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 1,
+   "비슷함": 8,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "I06",
+   "L11",
+   "C02",
+   "L04",
+   "F06",
+   "I01",
+   "C13",
+   "B19",
+   "L01"
+  ],
+  "tone": "",
+  "sec": 115,
+  "mb": 7.8,
+  "minutes": 3.2,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261220_r1/20261220_r1_202612211021.mp4",
+  "youtube": "https://youtu.be/eOmbeyXkKJY",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261220_r2": {
+  "postId": "20261220_r2",
+  "row": 257,
+  "blogTitle": "시중은행 해킹으로 내 돈이 빠져나가면 누가 물어줄까? 예금자보호 1억 원이 아니라 전자금융거래법으로 따지는 기준",
+  "blogLink": "https://blog.naver.com/newcp2024/224523807032?fromRss=true&trackingCode=rss",
+  "made": "202612211021",
+  "status": "만듦",
+  "title": "시중은행 해킹, 내 돈은 누가 물어줄까?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 0,
+   "비슷함": 8,
+   "대체": 1
+  },
+  "alt": [
+   "5번 장면: 원한 그림 \"부부가 예금을 모아 둔 모습\" → 쓴 그림 B11 저금통"
+  ],
+  "imgs": [
+   "C01",
+   "B02",
+   "K03",
+   "A11",
+   "B11",
+   "H02",
+   "K01",
+   "A19",
+   "B03"
+  ],
+  "tone": "",
+  "sec": 108,
+  "mb": 7.2,
+  "minutes": 3.4,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261220_r2/20261220_r2_202612211021_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 ETIMEDOUT)",
+  "youtube": "https://youtu.be/DvjW0Qx0Qyg",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261220_r3": {
+  "postId": "20261220_r3",
+  "row": 256,
+  "blogTitle": "해외 주식 투자 후 발생하는 이중과세 피하는 방법과 외국납부세액공제 신청 시 필수 서류",
+  "blogLink": "https://blog.naver.com/newcp2024/224523821657?fromRss=true&trackingCode=rss",
+  "made": "202612211021",
+  "status": "만듦",
+  "title": "해외 배당 이중과세, 외국납부세액공제로 피하는 방법",
+  "tries": 2,
+  "match": {
+   "딱맞음": 0,
+   "비슷함": 9,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "H05",
+   "C07",
+   "B07",
+   "L09",
+   "F09",
+   "A14",
+   "F04",
+   "B01",
+   "A10"
+  ],
+  "tone": "",
+  "sec": 110,
+  "mb": 7.5,
+  "minutes": 4.6,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261220_r3/20261220_r3_202612211021_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 ETIMEDOUT)",
+  "youtube": "https://youtu.be/o1kkbCQrmVw",
+  "ytNote": "",
+  "fails": 0
  }
 }
