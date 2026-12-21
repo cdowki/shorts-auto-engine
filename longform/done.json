@@ -1977,7 +1977,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/4kjGHpQ2kvg",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "captionFail": "202612220427 릴리스 영상(104.7초)과 유튜브 영상(119초) 길이가 다름 — 다른 판일 수 있어 올리지 않음"
  },
  "20261202_r3": {
   "postId": "20261202_r3",
@@ -2016,7 +2017,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/pfAEhawEaZ4",
   "ytNote": "12/3 중복 실행: 10:01 예비 예약(#66, 이 기록의 made·video)은 장면표 3번째라 안 올림 → 10:19 실행(#67)이 다시 만들어(장면표 1번째, 영상 …_202612031020_2.mp4) 올림. 12/3 쇼츠창이 손으로 채움",
-  "fails": 0
+  "fails": 0,
+  "captionFail": "202612220428 맞은 비율이 80%보다 낮음 — 올리지 않음"
  },
  "20261203_r2": {
   "postId": "20261203_r2",
@@ -2053,7 +2055,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261203_r2/20261203_r2_202612041023.mp4",
   "youtube": "https://youtu.be/fBqll3bW69s",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612220428 시각 맞춘 자막"
  },
  "20261203_r3": {
   "postId": "20261203_r3",
@@ -2089,7 +2092,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/g9oEwD6QBrw",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612220429 시각 맞춘 자막"
  },
  "20261204_r1": {
   "postId": "20261204_r1",
@@ -2124,7 +2128,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261204_r1/20261204_r1_202612051020.mp4",
   "youtube": "https://youtu.be/dvK2CJykbpY",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612220430 시각 맞춘 자막"
  },
  "20261204_r2": {
   "postId": "20261204_r2",
@@ -2160,7 +2165,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/EoJcrNCo5Qs",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612220432 시각 맞춘 자막"
  },
  "20261204_r3": {
   "postId": "20261204_r3",
@@ -2199,7 +2205,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/UJvoOPKLHGE",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612220433 시각 맞춘 자막"
  },
  "20261206_r1": {
   "postId": "20261206_r1",
@@ -2236,7 +2243,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261206_r1/20261206_r1_202612071020.mp4",
   "youtube": "https://youtu.be/drQJjQm_WHY",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612220433 시각 맞춘 자막"
  },
  "20261206_r3": {
   "postId": "20261206_r3",
