@@ -35,9 +35,13 @@ on:
         required: false
         default: ''
       bundle_stage:
-        description: '묶음 단계: script = 대본만(메일로 받음)'
+        description: '묶음 단계: script = 대본만(메일로 받음) · video = 영상(릴리스) · upload = 유튜브(묶음 이름을 bundle 칸에)'
         required: false
         default: 'script'
+      bundle_privacy:
+        description: '묶음 유튜브 공개 범위: private(기본) · public · unlisted'
+        required: false
+        default: 'private'
 
 concurrency:
   group: longform-daily
@@ -98,6 +102,7 @@ jobs:
           UPLOAD_IDS: ${{ github.event.inputs.upload }}   # 손 올리기 (11/26 마무리 #4)
           BUNDLE_POSTS: ${{ github.event.inputs.bundle }}   # 묶음 영상 (12/22)
           BUNDLE_STAGE: ${{ github.event.inputs.bundle_stage || 'script' }}
+          BUNDLE_PRIVACY: ${{ github.event.inputs.bundle_privacy || 'private' }}   # 12/22 묶음 유튜브 공개 범위
           YT_UPLOAD: ${{ github.event.inputs.yt || '1' }}   # 11/6 비광도기님 승인 — 켬(11/7 실행부터 유튜브 자동 업로드)
           GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
           GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
