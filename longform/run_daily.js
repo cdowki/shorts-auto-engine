@@ -37,6 +37,7 @@ const MAX_POSTS = Number(pickArg('--max', process.env.MAX_POSTS || '4')) || 4;
 const NO_MAIL = argv.includes('--no-mail');
 const UPLOAD_IDS = String(pickArg('--upload', process.env.UPLOAD_IDS || '') || '').split(/[\s,]+/).filter((x) => /^\d{8}_r\d+$/.test(x));   // 손 올리기 (11/26)
 const BUNDLE_POSTS = String(pickArg('--bundle', process.env.BUNDLE_POSTS || '') || '').split(/[\s,]+/).filter((x) => /^\d{8}_r\d+$/.test(x));   // 묶음 영상 (12/22)
+const BUNDLE_ID = (String(pickArg('--bundle', process.env.BUNDLE_POSTS || '') || '').match(/\bbundle_\d{8}_\d+\b/) || [''])[0];   // video 단계: 이미 만든 묶음 장면표 이름 (예: bundle_20261222_1)
 const BUNDLE_STAGE = String(process.env.BUNDLE_STAGE || 'script').trim();   // script = 대본만 · video = 영상까지(12/22 2단계에서 만듦)
 const RUN_EVENT = process.env.RUN_EVENT || '';                 // schedule = 예비 예약 실행 (11/5 — 본 실행은 GAS가 부름)
 const START_ID = process.env.START_ID || '20261105';     // 이 날짜(글 번호 앞 8자리)부터 만듦 — 그 앞 밀린 글은 건너뜀 (11/4 비광도기님 확인)
@@ -337,9 +338,10 @@ async function uploadOnly() {
 // ── 묶음 영상 (12/22 쇼츠창, 비광도기님 승인 — 2분 영상 대신 같은 주제 글 3~4편을 6분 이상 1편으로) ──────────
 // 1단계(script): GAS에서 글 본문을 받아 bundle-make.js로 장면표·대본을 만들고, 대본을 결과 메일로 보냄. 영상·유튜브는 아직 안 함
 async function bundleRun() {
+  if (BUNDLE_STAGE === 'video') { await bundleVideo(); return; }
   log(`=== 묶음 영상 · ${kstNow()} KST · 글 ${BUNDLE_POSTS.join(', ')} · 단계 ${BUNDLE_STAGE} ===`);
   if (BUNDLE_POSTS.length < 2 || BUNDLE_POSTS.length > 4) { log('글 번호는 2~4개여야 함'); process.exit(2); }
-  if (BUNDLE_STAGE !== 'script') { log(`단계 "${BUNDLE_STAGE}"는 아직 없음 — script만 됨(12/22 1단계)`); process.exit(2); }
+  if (BUNDLE_STAGE !== 'script') { log(`단계 "${BUNDLE_STAGE}"는 없음 — script(대본) · video(영상)만 됨`); process.exit(2); }
   let jobs = [];
   try {
     const data = await gas({ action: 'longform_jobs', with_body: true }, GAS_TIMEOUT_MS);
@@ -394,6 +396,132 @@ ${lastLogLines('bundle_', 25)}`;
   process.exit(/실패/.test(subject) ? 1 : 0);
 }
 
+// 2단계(video, 12/22): 저장소에 있는 묶음 장면표(jobs/<묶음>/scenes.json)로 목소리·영상을 만들어 릴리스에만 올림. 유튜브는 올리지 않음
+function clock(sec) {
+  const s = Math.floor(sec);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
+}
+async function uploadAsset(tag, title, file, name, ctype) {
+  const repo = process.env.GH_REPOSITORY;
+  if (!process.env.GH_TOKEN || !repo) return '';
+  const api = `${process.env.GH_API || 'https://api.github.com'}/repos/${repo}`;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      let rel = await gh('GET', `${api}/releases/tags/${tag}`);
+      if (rel.status === 404) {
+        // eslint-disable-next-line no-await-in-loop
+        rel = await gh('POST', `${api}/releases`, JSON.stringify({ tag_name: tag, name: title, body: '묶음 긴 영상(6분 이상) 제작 결과 — 유튜브에 올리기 전 확인용', draft: false, prerelease: false }), { 'Content-Type': 'application/json' });
+      }
+      if (rel.status < 300 && rel.data && rel.data.upload_url) {
+        const nm = attempt > 1 ? name.replace(/(\.[a-z0-9]+)$/i, `_${attempt}$1`) : name;
+        // eslint-disable-next-line no-await-in-loop
+        const up = await gh('POST', `${rel.data.upload_url.split('{')[0]}?name=${encodeURIComponent(nm)}`, fs.readFileSync(file), { 'Content-Type': ctype });
+        if (up.status < 300 && up.data) return up.data.browser_download_url || '';
+        log(`  ${name} 올리기 실패 [${up.status}] ${String(up.text).slice(0, 120)}`);
+      } else {
+        log(`  릴리스 만들기 실패 [${rel.status}] ${String(rel.text).slice(0, 120)}`);
+      }
+    } catch (e) {
+      log(`  ${name} 네트워크 오류 ${(e.cause && e.cause.code) || e.message}`);
+    }
+    // eslint-disable-next-line no-await-in-loop
+    if (attempt < 3) await new Promise((res) => setTimeout(res, 15000));
+  }
+  return '';
+}
+async function bundleVideo() {
+  const id = BUNDLE_ID;
+  log(`=== 묶음 영상 2단계(영상) · ${kstNow()} KST · ${id || '(묶음 이름 없음)'} ===`);
+  const fail = async (why) => {
+    const subject = `묶음 영상 ${kstNow().slice(0, 10)} — 실패 ${id}`;
+    console.log(`\n----- 메일 -----\n${subject}\n${why}\n----------------`);
+    if (!NO_MAIL) { try { await gas({ action: 'longform_result', subject, text: why }, 60 * 1000); } catch (e) { log(`결과 메일 실패: ${e.message}`); } }
+    process.exit(1);
+  };
+  if (!id) await fail('묶음 이름(bundle_YYYYMMDD_k)을 bundle 칸에 넣어야 합니다');
+  const dir = path.join(HERE, 'jobs', id);
+  const scFile = path.join(dir, 'scenes.json');
+  const sc = readJson(scFile, null);
+  if (!sc || !sc.bundle || !Array.isArray(sc.scenes) || !sc.scenes.length) await fail(`장면표가 없거나 묶음 장면표가 아님: jobs/${id}/scenes.json`);
+
+  // 그림: 창고에서 장면 번호대로 복사 (img 폴더는 저장소에 저장하지 않음)
+  const imgDir = path.join(dir, 'img');
+  fs.mkdirSync(imgDir, { recursive: true });
+  const lost = sc.scenes.filter((s) => !fs.existsSync(path.join(HERE, s.img_file))).map((s) => `${s.no}번 ${s.img_file}`);
+  if (lost.length) await fail(`창고에 없는 그림: ${lost.join(', ')}`);
+  sc.scenes.forEach((s) => fs.copyFileSync(path.join(HERE, s.img_file), path.join(imgDir, `scene_${String(s.no).padStart(2, '0')}.png`)));
+
+  // 창고 기록을 지금 장면표에 맞춤 (대본 확인 때 그림을 바꿨으면 반영)
+  const used = readJson(path.join(HERE, '창고_사용기록.json'), []);
+  const u = (Array.isArray(used) ? used : []).find((x) => x.post === id);
+  if (u) { u.ids = sc.scenes.map((s) => s.img); fs.writeFileSync(path.join(HERE, '창고_사용기록.json'), JSON.stringify(used, null, 1), 'utf8'); }
+  const short = readJson(path.join(HERE, '창고_부족기록.json'), []);
+  if (Array.isArray(short)) {
+    const keep = short.filter((x) => x.post !== id || sc.scenes.some((s) => s.no === x.no && s.match === '대체' && x.used === `${s.img} ${s.img_name}`));
+    if (keep.length !== short.length) fs.writeFileSync(path.join(HERE, '창고_부족기록.json'), JSON.stringify(keep, null, 1), 'utf8');
+  }
+  const tone = toneCheck(sc.scenes);
+
+  const s2 = step(`${id} 목소리`, 'node', ['tts-make.js', '--scenes', path.join('jobs', id, 'scenes.json'), '--voice', VOICE, '--rate', RATE], { timeoutMs: 30 * 60 * 1000 });
+  if (!s2.ok) await fail(`목소리 실패\n${lastLogLines('tts_', 8)}`);
+  const ttsDir = path.join(HERE, `tts_${sc.post || id}_${VOICE}_r${RATE}_p`);
+  fs.mkdirSync(path.join(HERE, 'out'), { recursive: true });
+  const mp4 = path.join(HERE, 'out', `${id}.mp4`);
+  const s3 = step(`${id} 영상 만들기`, 'python3', ['render_preview.py', path.join('jobs', id, 'scenes.json'), path.join('jobs', id, 'img'), mp4], { timeoutMs: 90 * 60 * 1000, env: { TTS: ttsDir, WIDE: '1' } });
+  if (!s3.ok || !fs.existsSync(mp4)) await fail('영상 만들기 실패 (깃허브 실행 기록을 보십시오)');
+  const sec = duration(mp4);
+  const mb = Math.round((fs.statSync(mp4).size / 1048576) * 10) / 10;
+
+  // 챕터(목차): 0:00 들어가며 + 부분마다 첫 장면 시작 시각
+  const st = readJson(mp4.replace(/\.mp4$/, '_starts.json'), {});
+  const starts = Array.isArray(st.starts) ? st.starts : [];
+  const chap = [];
+  if (starts.length === sc.scenes.length) {
+    chap.push(`0:00 들어가며`);
+    (sc.chapters || []).forEach((c) => {
+      const k = sc.scenes.findIndex((s) => Number(s.part) === Number(c.part));
+      if (k > 0) chap.push(`${clock(starts[k])} ${c.title}`);
+    });
+  }
+  const chapFile = path.join(HERE, 'out', `${id}_챕터.txt`);
+  fs.writeFileSync(chapFile, `${chap.join('\n')}\n`, 'utf8');
+
+  const tag = `longform-${id}`;
+  const relTitle = `묶음 긴 영상 ${id} — ${String(sc.title || '').slice(0, 60)}`;
+  const video = await uploadAsset(tag, relTitle, mp4, `${id}_${RUN}.mp4`, 'video/mp4');
+  const srt = mp4.replace(/\.mp4$/, '.srt');
+  const srtUrl = fs.existsSync(srt) ? await uploadAsset(tag, relTitle, srt, `${id}_${RUN}.srt`, 'application/x-subrip') : '';
+  const chapUrl = await uploadAsset(tag, relTitle, chapFile, `${id}_${RUN}_chapters.txt`, 'text/plain');
+
+  const alt = sc.scenes.filter((s) => s.match === '대체').map((s) => `${s.no}번 장면: 원한 그림 "${s.want}" → 쓴 그림 ${s.img} ${s.img_name}`);
+  const ok = Boolean(video);
+  const subject = `묶음 영상 ${kstNow().slice(0, 10)} — ${ok ? '' : '실패(주소 없음) '}${sc.title || id} (${clock(sec)})`;
+  const text = [
+    `묶음 영상 2단계: 영상을 만들었습니다(유튜브에는 아직 안 올림).`,
+    `묶음 ${id} · 장면 ${sc.scenes.length}개 · 길이 ${clock(sec)} · ${mb}MB · 목소리 ${s2.sec}초 + 영상 ${s3.sec}초`,
+    '',
+    `영상: ${video || '(올리기 실패)'}`,
+    `자막 파일: ${srtUrl || '(없음)'}`,
+    `챕터 파일: ${chapUrl || '(없음)'}`,
+    '',
+    '챕터(유튜브 설명에 넣을 목차):',
+    chap.length ? chap.join('\n') : '(장면 시각을 못 읽음)',
+    '',
+    `그림 분위기 검사: ${tone || '통과'}`,
+    alt.length ? `대체 그림 ${alt.length}장:\n${alt.join('\n')}` : '대체 그림 없음',
+  ].join('\n');
+  console.log(`\n----- 메일 -----\n${subject}\n${text}\n----------------`);
+  if (!NO_MAIL) {
+    try { await gas({ action: 'longform_result', subject, text }, 60 * 1000); log('결과 메일 보냄'); } catch (e) { log(`결과 메일 실패: ${e.message}`); }
+  }
+  log(`=== 묶음 영상 끝 — ${ok ? '성공' : '실패'} ===`);
+  process.exit(ok ? 0 : 1);
+}
+
 function mailText(results, skipped, info) {
   const L = [];
   const mode = YT_MODE === '1' ? '유튜브 자동 업로드 켬' : YT_MODE === 'dry' ? '유튜브 시험(열쇠만 확인, 올리지 않음)' : '그림자 운행(유튜브에 올리지 않음)';
@@ -423,7 +551,7 @@ function mailText(results, skipped, info) {
 }
 
 (async () => {
-  if (BUNDLE_POSTS.length) { await bundleRun(); return; }   // 12/22 묶음 영상
+  if (BUNDLE_POSTS.length || BUNDLE_ID) { await bundleRun(); return; }   // 12/22 묶음 영상
   if (UPLOAD_IDS.length) { await uploadOnly(); return; }
   log(`=== run_daily · ${kstNow()} KST · 시작일 ${START_ID} · 한 번에 ${MAX_POSTS}편까지${ONLY ? ` · 이 글만 ${ONLY}` : ''} ===`);
   let jobs;
