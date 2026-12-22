@@ -340,9 +340,10 @@ async function uploadOnly() {
 async function bundleRun() {
   if (BUNDLE_STAGE === 'video') { await bundleVideo(); return; }
   if (BUNDLE_STAGE === 'upload') { await bundleUpload(); return; }
+  if (BUNDLE_STAGE === 'pick') { await bundlePick(); return; }
   log(`=== 묶음 영상 · ${kstNow()} KST · 글 ${BUNDLE_POSTS.join(', ')} · 단계 ${BUNDLE_STAGE} ===`);
   if (BUNDLE_POSTS.length < 2 || BUNDLE_POSTS.length > 4) { log('글 번호는 2~4개여야 함'); process.exit(2); }
-  if (BUNDLE_STAGE !== 'script') { log(`단계 "${BUNDLE_STAGE}"는 없음 — script(대본) · video(영상) · upload(유튜브)만 됨`); process.exit(2); }
+  if (BUNDLE_STAGE !== 'script') { log(`단계 "${BUNDLE_STAGE}"는 없음 — pick(글 고르기) · script(대본) · video(영상) · upload(유튜브)만 됨`); process.exit(2); }
   let jobs = [];
   try {
     const data = await gas({ action: 'longform_jobs', with_body: true }, GAS_TIMEOUT_MS);
@@ -523,6 +524,47 @@ async function bundleVideo() {
   process.exit(ok ? 0 : 1);
 }
 
+// 글 고르기(pick, 12/22): GAS 글 목록에서 같은 주제 3~4편을 bundle-pick.js로 고름. 지금은 시험 — 결과를 메일로만 보내고 대본은 만들지 않음
+async function bundlePick() {
+  log(`=== 묶음 글 고르기(시험) · ${kstNow()} KST ===`);
+  const finish = async (ok, subject, text) => {
+    console.log(`\n----- 메일 -----\n${subject}\n${text}\n----------------`);
+    if (!NO_MAIL) { try { await gas({ action: 'longform_result', subject, text }, 60 * 1000); log('결과 메일 보냄'); } catch (e) { log(`결과 메일 실패: ${e.message}`); } }
+    log(`=== 묶음 글 고르기 끝 — ${ok ? '성공' : '실패'} ===`);
+    process.exit(ok ? 0 : 1);
+  };
+  let jobs = [];
+  try {
+    const data = await gas({ action: 'longform_jobs', with_body: true }, GAS_TIMEOUT_MS);
+    jobs = Array.isArray(data.jobs) ? data.jobs : [];
+  } catch (e) {
+    await finish(false, `묶음 글 고르기 ${kstNow().slice(0, 10)} — 실패(글 목록 못 받음)`, e.message);
+  }
+  fs.mkdirSync(path.join(HERE, 'out'), { recursive: true });
+  const jobsFile = path.join(HERE, 'out', '_pick_jobs.json');   // 본문이 들어 있어 저장소에는 저장하지 않음
+  const outFile = path.join(HERE, 'out', '_pick.json');
+  fs.writeFileSync(jobsFile, JSON.stringify(jobs.map((j) => ({ postId: j.postId, blogTitle: j.blogTitle, blogLink: j.blogLink || '', body: j.body })), null, 1), 'utf8');
+  const r = step('묶음 글 고르기', 'node', ['bundle-pick.js', '--jobs-file', jobsFile, '--out', outFile], { timeoutMs: 20 * 60 * 1000 });
+  const p = readJson(outFile, null);
+  if (!r.ok || !p) await finish(false, `묶음 글 고르기 ${kstNow().slice(0, 10)} — 실패`, `bundle-pick 실패 (${r.sec}초)\n${lastLogLines('pick_', 20)}`);
+  if (!p.found) {
+    await finish(true, `묶음 글 고르기 ${kstNow().slice(0, 10)} — 이번 회차 묶음 없음(시험)`, [`글 목록 ${jobs.length}편 · 이미 묶음에 쓴 글 ${(p.used || []).length}편`, ...(p.notes || []), '', '실제 운행이면 이번 회차는 건너뜁니다.', '', lastLogLines('pick_', 12)].join('\n'));
+  }
+  const L = [
+    `묶음 글 고르기 시험: 대본은 만들지 않았습니다.`,
+    `범위 최근 ${p.window}일 · ${p.level} · 후보 ${p.candidates}편 · 이미 묶음에 쓴 글 ${(p.used || []).length}편 제외`,
+    '',
+    `주제: ${p.theme}`,
+    ...p.posts.map((x, i) => `${i + 1}. ${x} ${p.titles[i] || ''}`),
+    '',
+    `고른 까닭: ${p.why}`,
+  ];
+  if (p.passed && Object.keys(p.passed).length) L.push('', '본문에 이미 지난 기한이 보이는 글(대본에서 빼야 함):', ...Object.entries(p.passed).map(([k, v]) => `- ${k}: ${v.join(', ')}`));
+  if (p.skipped && p.skipped.length) L.push('', '뺀 글:', ...p.skipped.map((s) => `- ${s.id}: ${s.why}`));
+  L.push('', `이대로 대본을 만들려면: bundle 칸에 ${p.posts.join(',')} · bundle_stage 칸에 script`);
+  await finish(true, `묶음 글 고르기 ${kstNow().slice(0, 10)} — ${p.level} · ${p.theme} (${p.posts.length}편, 시험)`, L.join('\n'));
+}
+
 // 3단계(upload, 12/22): 릴리스에 있는 가장 최근 묶음 영상·자막·챕터를 받아 유튜브에 올림(기본 비공개). yt 칸에 dry를 넣으면 열쇠·설명만 확인하고 올리지 않음
 async function fetchTo(url, file) {
   const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(5 * 60 * 1000) });
@@ -639,7 +681,7 @@ function mailText(results, skipped, info) {
 }
 
 (async () => {
-  if (BUNDLE_POSTS.length || BUNDLE_ID) { await bundleRun(); return; }   // 12/22 묶음 영상
+  if (BUNDLE_POSTS.length || BUNDLE_ID || BUNDLE_STAGE === 'pick') { await bundleRun(); return; }   // 12/22 묶음 영상
   if (UPLOAD_IDS.length) { await uploadOnly(); return; }
   log(`=== run_daily · ${kstNow()} KST · 시작일 ${START_ID} · 한 번에 ${MAX_POSTS}편까지${ONLY ? ` · 이 글만 ${ONLY}` : ''} ===`);
   let jobs;
