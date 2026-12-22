@@ -60,9 +60,11 @@ jobs:
           python-version: '3.12'
 
       - name: 필요한 프로그램 설치 (ffmpeg · 한국어 글꼴 · 클로드 · 받아쓰기)
+        timeout-minutes: 15   # 12/22: 우분투 저장소에서 내려받기가 24분 넘게 멈춘 일 — 멈추면 끊고 실패로 알림
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-noto-cjk-extra
+          APT='-o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20'
+          sudo apt-get $APT update
+          sudo apt-get $APT install -y ffmpeg fonts-noto-cjk fonts-noto-cjk-extra
           pip install pillow numpy scipy faster-whisper
           pip install google-api-python-client google-auth || echo "구글 라이브러리 설치 실패 — 유튜브만 실패로 표시됨"
           npm install -g @anthropic-ai/claude-code
