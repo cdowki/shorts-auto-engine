@@ -29,6 +29,10 @@ on:
         description: '막기 풀기: 묶음 이름'
         required: false
         default: ''
+      resume:
+        description: '이어 하기: 묶음 이름 (대본은 있고 영상·올리기가 실패한 것을 영상부터 다시)'
+        required: false
+        default: ''
 
 concurrency:
   group: longform-daily
@@ -88,6 +92,7 @@ jobs:
           AUTO_POSTS: ${{ github.event.inputs.posts }}
           AUTO_HOLD: ${{ github.event.inputs.hold }}
           AUTO_RELEASE: ${{ github.event.inputs.release }}
+          AUTO_RESUME: ${{ github.event.inputs.resume }}
           AUTO_RETRY_NOW: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}   # 손 실행 때는 오늘 실패한 것도 바로 다시
         run: node longform/bundle-auto.js
 
