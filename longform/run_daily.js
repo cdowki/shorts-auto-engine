@@ -339,9 +339,10 @@ async function uploadOnly() {
 // 1단계(script): GAS에서 글 본문을 받아 bundle-make.js로 장면표·대본을 만들고, 대본을 결과 메일로 보냄. 영상·유튜브는 아직 안 함
 async function bundleRun() {
   if (BUNDLE_STAGE === 'video') { await bundleVideo(); return; }
+  if (BUNDLE_STAGE === 'upload') { await bundleUpload(); return; }
   log(`=== 묶음 영상 · ${kstNow()} KST · 글 ${BUNDLE_POSTS.join(', ')} · 단계 ${BUNDLE_STAGE} ===`);
   if (BUNDLE_POSTS.length < 2 || BUNDLE_POSTS.length > 4) { log('글 번호는 2~4개여야 함'); process.exit(2); }
-  if (BUNDLE_STAGE !== 'script') { log(`단계 "${BUNDLE_STAGE}"는 없음 — script(대본) · video(영상)만 됨`); process.exit(2); }
+  if (BUNDLE_STAGE !== 'script') { log(`단계 "${BUNDLE_STAGE}"는 없음 — script(대본) · video(영상) · upload(유튜브)만 됨`); process.exit(2); }
   let jobs = [];
   try {
     const data = await gas({ action: 'longform_jobs', with_body: true }, GAS_TIMEOUT_MS);
@@ -520,6 +521,93 @@ async function bundleVideo() {
   }
   log(`=== 묶음 영상 끝 — ${ok ? '성공' : '실패'} ===`);
   process.exit(ok ? 0 : 1);
+}
+
+// 3단계(upload, 12/22): 릴리스에 있는 가장 최근 묶음 영상·자막·챕터를 받아 유튜브에 올림(기본 비공개). yt 칸에 dry를 넣으면 열쇠·설명만 확인하고 올리지 않음
+async function fetchTo(url, file) {
+  const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(5 * 60 * 1000) });
+  if (!res.ok) throw new Error(`[${res.status}] ${url}`);
+  fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+}
+function bundleDesc(sc, chap) {
+  const L = [sc.title, ''];
+  const parts = (sc.chapters || []).map((c) => c.title);
+  if (parts.length) L.push(`같은 주제 블로그 글 ${(sc.posts || []).length}편을 한 영상으로 정리했습니다.`, `이 영상에서 볼 것: ${parts.join(' · ')}`, '');
+  if (chap.trim()) L.push('목차', chap.trim(), '');
+  if ((sc.posts || []).length) {
+    L.push('바탕이 된 블로그 글');
+    sc.posts.forEach((p, i) => {
+      L.push(`${i + 1}. ${p.blogTitle}`);
+      if (p.blogLink) L.push(String(p.blogLink).split('?')[0]);
+    });
+    L.push('');
+  }
+  if (sc.source) L.push(sc.source);
+  L.push('영상 속 금액 예시는 이해를 돕기 위한 가정이며, 실제 보험료는 국민건강보험공단에서 확인하세요.');
+  L.push('영상 속 그림과 목소리는 AI로 만들었습니다.');
+  return `${L.join('\n')}\n`;
+}
+async function bundleUpload() {
+  const id = BUNDLE_ID;
+  const privacy = ['public', 'private', 'unlisted'].includes(String(process.env.BUNDLE_PRIVACY || '').trim()) ? String(process.env.BUNDLE_PRIVACY).trim() : 'private';
+  log(`=== 묶음 영상 3단계(유튜브) · ${kstNow()} KST · ${id || '(묶음 이름 없음)'} · 유튜브 ${YT_MODE} · ${privacy} ===`);
+  const finish = async (ok, subject, text) => {
+    console.log(`\n----- 메일 -----\n${subject}\n${text}\n----------------`);
+    if (!NO_MAIL) { try { await gas({ action: 'longform_result', subject, text }, 60 * 1000); log('결과 메일 보냄'); } catch (e) { log(`결과 메일 실패: ${e.message}`); } }
+    log(`=== 묶음 유튜브 끝 — ${ok ? '성공' : '실패'} ===`);
+    process.exit(ok ? 0 : 1);
+  };
+  const bad = (why) => finish(false, `묶음 유튜브 ${kstNow().slice(0, 10)} — 실패 ${id}`, why);
+  if (!id) await bad('묶음 이름(bundle_YYYYMMDD_k)을 bundle 칸에 넣어야 합니다');
+  const scFile = path.join(HERE, 'jobs', id, 'scenes.json');
+  const sc = readJson(scFile, null);
+  if (!sc || !sc.bundle) await bad(`묶음 장면표가 없음: jobs/${id}/scenes.json`);
+  if (sc.youtube) await bad(`이미 올린 묶음 — ${sc.youtube}`);
+  if (!YT_ON) await bad('유튜브 스위치가 꺼져 있음(yt 칸이 1 또는 dry여야 함)');
+  const repo = process.env.GH_REPOSITORY;
+  const api = `${process.env.GH_API || 'https://api.github.com'}/repos/${repo}`;
+  const rel = await gh('GET', `${api}/releases/tags/longform-${id}`);
+  const assets = rel.data && Array.isArray(rel.data.assets) ? rel.data.assets : [];
+  const mp4a = assets.filter((a) => /\.mp4$/.test(a.name)).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+  if (rel.status >= 300 || !mp4a) await bad(`릴리스에 영상이 없음 [${rel.status}]`);
+  const stem = mp4a.name.replace(/\.mp4$/, '');
+  const srta = assets.find((a) => a.name === `${stem}.srt`);
+  const chapa = assets.find((a) => a.name === `${stem}_chapters.txt`);
+  fs.mkdirSync(path.join(HERE, 'out'), { recursive: true });
+  const mp4 = path.join(HERE, 'out', `${id}.mp4`);
+  const srt = path.join(HERE, 'out', `${id}.srt`);
+  let chap = '';
+  try {
+    await fetchTo(mp4a.browser_download_url, mp4);
+    if (srta) await fetchTo(srta.browser_download_url, srt);
+    if (chapa) { const cf = path.join(HERE, 'out', `${id}_챕터.txt`); await fetchTo(chapa.browser_download_url, cf); chap = fs.readFileSync(cf, 'utf8'); }
+  } catch (e) {
+    await bad(`내려받기 실패 ${e.message}`);
+  }
+  log(`내려받음 ${mp4a.name} · ${duration(mp4)}초 · 자막 ${srta ? '있음' : '없음'} · 챕터 ${chapa ? '있음' : '없음'}`);
+  const descFile = path.join(HERE, 'jobs', id, 'yt_desc.txt');
+  const desc = bundleDesc(sc, chap);
+  fs.writeFileSync(descFile, desc, 'utf8');
+  const title = String(sc.title || '').trim();
+  const args = ['yt_upload.py', '--file', mp4, '--title', title, '--desc-file', descFile, '--privacy', privacy];
+  if (srta) args.push('--srt', srt);
+  if (YT_MODE === 'dry') args.push('--dry-run');
+  log(`▶ ${id} 유튜브${YT_MODE === 'dry' ? ' 시험(올리지 않음)' : ' 올리기'}`);
+  const r = spawnSync('python3', args, { cwd: HERE, encoding: 'utf8', timeout: 30 * 60 * 1000 });
+  const outText = String(r.stdout || '');
+  process.stdout.write(outText);
+  if (r.stderr) process.stdout.write(String(r.stderr).split('\n').slice(-5).join('\n') + '\n');
+  let res = null;
+  try { res = JSON.parse(outText.trim().split('\n').pop()); } catch (e) { /* 아래 */ }
+  const head = [`영상 파일: ${mp4a.name} (${duration(mp4)}초)`, `자막 파일: ${srta ? srta.name : '없음'}`, `공개 범위: ${privacy}`, `제목: ${title}`, '', '----- 설명란 -----', desc.trim(), '------------------'];
+  if (!res || !res.ok) await bad([`유튜브 ${YT_MODE === 'dry' ? '시험' : '올리기'} 실패: ${res ? res.error : `결과를 못 읽음 (끝 코드 ${r.status})`}`, '', ...head].join('\n'));
+  if (res.dry) await finish(true, `묶음 유튜브 ${kstNow().slice(0, 10)} — 시험 통과(올리지 않음) ${title}`, ['유튜브 시험 통과 — 열쇠 확인, 올리지 않음.', '', ...head].join('\n'));
+  sc.youtube = res.url;
+  sc.ytUploaded = RUN;
+  sc.ytPrivacy = privacy;
+  sc.ytCaption = res.caption || '';
+  fs.writeFileSync(scFile, `${JSON.stringify(sc, null, 2)}\n`, 'utf8');
+  await finish(true, `묶음 유튜브 ${kstNow().slice(0, 10)} — 올림(${privacy}) ${title}`, [`유튜브 올림: ${res.url}`, `자막: ${res.caption || ''}`, '', ...head].join('\n'));
 }
 
 function mailText(results, skipped, info) {
