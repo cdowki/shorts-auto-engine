@@ -10,12 +10,19 @@
    "title": "소득 끊긴 5060, 다음 달 15일까지 챙길 국민연금",
    "made": "20261222",
    "reserve": false,
-   "status": "given_up",
+   "status": "private",
    "retries": 1,
    "length": "5:56",
    "stage": "video",
    "reason": "영상 만들기 실패",
-   "failedOn": "20261222"
+   "failedOn": "20261222",
+   "voice": {
+    "ratio": 0.98,
+    "min": 0.88
+   },
+   "youtube": "https://youtu.be/BDjYp5NmDFk",
+   "videoId": "BDjYp5NmDFk",
+   "uploadedAt": "2026-12-22T14:45:34.460Z"
   }
  },
  "attempts": [
@@ -34,6 +41,13 @@
    "id": "bundle_20261222_2",
    "result": "failed",
    "stage": "video"
+  },
+  {
+   "date": "20261222",
+   "kind": "resume",
+   "reserve": false,
+   "id": "bundle_20261222_2",
+   "result": "uploaded"
   }
  ],
  "lastWeekly": ""
