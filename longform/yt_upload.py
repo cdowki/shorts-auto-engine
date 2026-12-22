@@ -50,6 +50,7 @@ def main():
     ap.add_argument('--transcript', default='')     # 시각 없는 대본 글 — 유튜브가 소리에 맞춰 자동으로 시각을 붙임(sync)
     ap.add_argument('--caption-only', action='store_true')   # 이미 올린 영상에 자막만 올림 (--video-id 필요)
     ap.add_argument('--video-id', default='')
+    ap.add_argument('--privacy', default=PRIVACY, choices=['public', 'private', 'unlisted'])   # 묶음 영상은 비공개로 먼저 올려 확인 (12/22)
     a = ap.parse_args()
 
     title = ' '.join(str(a.title).replace('<', '').replace('>', '').split())[:95]
@@ -94,7 +95,7 @@ def main():
         cap = add_caption(youtube, a.video_id, a)
         done(cap.startswith('자막 올림'), url=f'https://youtu.be/{a.video_id}', caption=cap)
 
-    print(f'공개 범위: {PRIVACY} · AI 표시: 켬 · 아동용 아님 · 파일 {round(os.path.getsize(a.file) / 1048576, 1)}MB')
+    print(f'공개 범위: {a.privacy} · AI 표시: 켬 · 아동용 아님 · 파일 {round(os.path.getsize(a.file) / 1048576, 1)}MB')
 
     if a.dry_run:
         try:
@@ -106,7 +107,7 @@ def main():
 
     body = {
         'snippet': {'title': title, 'description': desc, 'tags': [], 'categoryId': CATEGORY},
-        'status': {'privacyStatus': PRIVACY, 'selfDeclaredMadeForKids': False, 'containsSyntheticMedia': True},
+        'status': {'privacyStatus': a.privacy, 'selfDeclaredMadeForKids': False, 'containsSyntheticMedia': True},
     }
     try:
         youtube = build('youtube', 'v3', credentials=cred)
