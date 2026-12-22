@@ -8,7 +8,7 @@
 //   4) 일요일: 이번 주 공개 0편이면 비축분 공개 · 비축분이 없으면 1편 만들어 둠 · 주간 집계 메일
 // 각 단계는 run_daily.js 묶음 모드(pick·script·video·upload)와 voice_check.py를 그대로 부름(메일은 이 파일이 한 통으로 모아 보냄)
 // 상태: longform/bundle_state.json (워크플로가 저장소에 저장)
-// 손 실행 입력(환경 변수): AUTO_RETRY_NOW=1(오늘 실패한 것도 바로 다시 — 손 실행 때 켜짐) · AUTO_MAKE=1(오늘 만들기) · AUTO_POSTS=글번호들(고르기 건너뜀) · AUTO_HOLD=묶음 이름(공개 막기) · AUTO_RELEASE=묶음 이름(막기 풀기) · AUTO_NOW(시험용 KST 시각 YYYYMMDDHHmm)
+// 손 실행 입력(환경 변수): AUTO_RESUME=묶음 이름(영상부터 이어 하기) · AUTO_RETRY_NOW=1(오늘 실패한 것도 바로 다시 — 손 실행 때 켜짐) · AUTO_MAKE=1(오늘 만들기) · AUTO_POSTS=글번호들(고르기 건너뜀) · AUTO_HOLD=묶음 이름(공개 막기) · AUTO_RELEASE=묶음 이름(막기 풀기) · AUTO_NOW(시험용 KST 시각 YYYYMMDDHHmm)
 
 'use strict';
 
@@ -100,11 +100,12 @@ async function make({ reserve = false, posts = null, from = 'pick', id = null, e
   const rec = { date: TODAY, kind, reserve };
   state.attempts.push(rec);
   const tag = reserve ? '비축분' : '이번 회차';
+  const later = (s) => (kind === 'retry' ? '' : ` — ${s}`);   // 다시 하기 중 실패면 "내일 다시"라고 쓰지 않음
   // 1) 글 고르기
   if (from === 'pick' && !posts) {
     const p = runStage('pick', { PICK_EXCLUDE: exclude.join(',') }, 25);
     const pick = readJson(path.join(HERE, 'out', '_pick.json'), null);
-    if (!p.ok || !pick) { rec.result = 'failed'; rec.stage = 'pick'; note(`✘ ${tag} 글 고르기 실패 — 내일 1번 다시`); return fail(null, 'pick', '글 고르기 실패', [], reserve, rec); }
+    if (!p.ok || !pick) { rec.result = 'failed'; rec.stage = 'pick'; note(`✘ ${tag} 글 고르기 실패${later('내일 1번 다시')}`); return fail(null, 'pick', '글 고르기 실패', [], reserve, rec); }
     if (!pick.found) { rec.result = 'no-material'; note(`— ${tag}: 묶을 재료가 없음 (4주·8주 모두) — 이번 회차 건너뜀. ${(pick.notes || []).join(' / ')}`); return null; }
     posts = pick.posts;
     rec.theme = pick.theme;
@@ -117,7 +118,7 @@ async function make({ reserve = false, posts = null, from = 'pick', id = null, e
     id = m ? m[1] : null;
     if (!s.ok || !id || !fs.existsSync(path.join(HERE, 'jobs', id, 'scenes.json'))) {
       rec.result = 'failed'; rec.stage = 'script';
-      note(`✘ ${tag} 대본 실패 ${id || ''} — 내일 다른 글 조합으로 1번 다시`);
+      note(`✘ ${tag} 대본 실패 ${id || ''}${later('내일 다른 글 조합으로 1번 다시')}`);
       return fail(id, 'script', '대본 검사 통과 못 함', posts, reserve, rec);
     }
     const sc = readJson(path.join(HERE, 'jobs', id, 'scenes.json'), {});
@@ -129,11 +130,11 @@ async function make({ reserve = false, posts = null, from = 'pick', id = null, e
   // 3) 영상 + 4) 발음 검사
   if (from === 'pick' || from === 'video') {
     const v = runStage('video', { BUNDLE_POSTS: id }, 100);
-    if (!v.ok) { rec.result = 'failed'; rec.stage = 'video'; note(`✘ ${id} 영상 실패 — 내일 같은 대본으로 1번 다시`); return fail(id, 'video', '영상 만들기 실패', posts, reserve, rec); }
+    if (!v.ok) { rec.result = 'failed'; rec.stage = 'video'; note(`✘ ${id} 영상 실패${later('내일 같은 대본으로 1번 다시')}`); return fail(id, 'video', '영상 만들기 실패', posts, reserve, rec); }
     const dur = (v.mail.match(/길이 (\d+:\d{2})/) || [])[1] || '';
     b.length = dur;
     const vc = voiceCheck(id);
-    if (!vc.run) { rec.result = 'failed'; rec.stage = 'video'; note(`✘ ${id} ${vc.why} — 내일 1번 다시`); return fail(id, 'video', vc.why, posts, reserve, rec); }
+    if (!vc.run) { rec.result = 'failed'; rec.stage = 'video'; note(`✘ ${id} ${vc.why}${later('내일 1번 다시')}`); return fail(id, 'video', vc.why, posts, reserve, rec); }
     b.voice = { ratio: vc.ratio, min: vc.min };
     if (!vc.ok) {
       b.status = 'voice-hold'; rec.result = 'voice-hold';
@@ -146,7 +147,7 @@ async function make({ reserve = false, posts = null, from = 'pick', id = null, e
   // 5) 비공개 올리기
   const u = runStage('upload', { BUNDLE_POSTS: id, BUNDLE_PRIVACY: 'private', YT_UPLOAD: '1' }, 30);
   const sc2 = readJson(path.join(HERE, 'jobs', id, 'scenes.json'), {});
-  if (!u.ok || !sc2.youtube) { rec.result = 'failed'; rec.stage = 'upload'; note(`✘ ${id} 유튜브 올리기 실패 — 내일 올리기만 1번 다시`); return fail(id, 'upload', (u.mail.split('\n')[1] || '올리기 실패').slice(0, 200), posts, reserve, rec); }
+  if (!u.ok || !sc2.youtube) { rec.result = 'failed'; rec.stage = 'upload'; note(`✘ ${id} 유튜브 올리기 실패${later('내일 올리기만 1번 다시')}`); return fail(id, 'upload', (u.mail.split('\n')[1] || '올리기 실패').slice(0, 200), posts, reserve, rec); }
   b.status = 'private';
   b.youtube = sc2.youtube;
   b.videoId = String(sc2.youtube).split('/').pop();
@@ -253,6 +254,13 @@ async function gasMail(subject, text) {
   log(`=== 묶음 자동 운행 · ${KST_STR} KST · 요일 ${'일월화수목금토'[DOW]} ===`);
   holdRelease();
   publishDue();
+  // 손으로 이어 하기: AUTO_RESUME=묶음 이름 — 대본이 있는 묶음을 영상부터(이미 영상이 올라가 있으면 올리기부터) 다시
+  const resume = String(process.env.AUTO_RESUME || '').trim();
+  if (resume && state.bundles[resume] && fs.existsSync(path.join(HERE, 'jobs', resume, 'scenes.json'))) {
+    const rb = state.bundles[resume];
+    note(`· 이어 하기(손): ${resume} (전 상태 ${rb.status}${rb.stage ? ` · ${rb.stage}` : ''})`);
+    await make({ reserve: rb.reserve, from: rb.stage === 'upload' ? 'upload' : 'video', id: resume, posts: rb.posts, kind: 'resume' });
+  }
   await retryDue();
   const forced = String(process.env.AUTO_MAKE || '') === '1' || String(process.env.AUTO_POSTS || '').trim();
   const madeToday = state.attempts.some((a) => a.date === TODAY && a.kind === 'make');
