@@ -36,6 +36,8 @@ const ONLY = pickArg('--only', process.env.ONLY_POST || '') || '';
 const MAX_POSTS = Number(pickArg('--max', process.env.MAX_POSTS || '4')) || 4;
 const NO_MAIL = argv.includes('--no-mail');
 const UPLOAD_IDS = String(pickArg('--upload', process.env.UPLOAD_IDS || '') || '').split(/[\s,]+/).filter((x) => /^\d{8}_r\d+$/.test(x));   // 손 올리기 (11/26)
+const BUNDLE_POSTS = String(pickArg('--bundle', process.env.BUNDLE_POSTS || '') || '').split(/[\s,]+/).filter((x) => /^\d{8}_r\d+$/.test(x));   // 묶음 영상 (12/22)
+const BUNDLE_STAGE = String(process.env.BUNDLE_STAGE || 'script').trim();   // script = 대본만 · video = 영상까지(12/22 2단계에서 만듦)
 const RUN_EVENT = process.env.RUN_EVENT || '';                 // schedule = 예비 예약 실행 (11/5 — 본 실행은 GAS가 부름)
 const START_ID = process.env.START_ID || '20261105';     // 이 날짜(글 번호 앞 8자리)부터 만듦 — 그 앞 밀린 글은 건너뜀 (11/4 비광도기님 확인)
 const VOICE = 'ko-KR-Chirp3-HD-Algieba';
@@ -332,6 +334,66 @@ async function uploadOnly() {
   process.exit(nFail ? 1 : 0);
 }
 
+// ── 묶음 영상 (12/22 쇼츠창, 비광도기님 승인 — 2분 영상 대신 같은 주제 글 3~4편을 6분 이상 1편으로) ──────────
+// 1단계(script): GAS에서 글 본문을 받아 bundle-make.js로 장면표·대본을 만들고, 대본을 결과 메일로 보냄. 영상·유튜브는 아직 안 함
+async function bundleRun() {
+  log(`=== 묶음 영상 · ${kstNow()} KST · 글 ${BUNDLE_POSTS.join(', ')} · 단계 ${BUNDLE_STAGE} ===`);
+  if (BUNDLE_POSTS.length < 2 || BUNDLE_POSTS.length > 4) { log('글 번호는 2~4개여야 함'); process.exit(2); }
+  if (BUNDLE_STAGE !== 'script') { log(`단계 "${BUNDLE_STAGE}"는 아직 없음 — script만 됨(12/22 1단계)`); process.exit(2); }
+  let jobs = [];
+  try {
+    const data = await gas({ action: 'longform_jobs', with_body: true }, GAS_TIMEOUT_MS);
+    jobs = Array.isArray(data.jobs) ? data.jobs : [];
+  } catch (e) {
+    log(`글 목록을 못 받음: ${e.message}`);
+    process.exit(2);
+  }
+  const day = RUN.slice(0, 8);
+  const jobsDir = path.join(HERE, 'jobs');
+  fs.mkdirSync(jobsDir, { recursive: true });
+  let k = 1;
+  while (fs.existsSync(path.join(jobsDir, `bundle_${day}_${k}`))) k += 1;
+  const id = `bundle_${day}_${k}`;
+  const dir = path.join(jobsDir, id);
+  fs.mkdirSync(dir, { recursive: true });
+  const files = [];
+  const missing = [];
+  BUNDLE_POSTS.forEach((pid, i) => {
+    const j = jobs.find((x) => String(x.postId) === pid);
+    if (!j || typeof j.body !== 'string' || j.body.length < 300) { missing.push(pid); return; }
+    const f = path.join(dir, `post_${i + 1}.json`);   // 본문이 들어 있어 저장소에는 저장하지 않음
+    fs.writeFileSync(f, JSON.stringify({ postId: pid, blogTitle: j.blogTitle, blogLink: j.blogLink || '', body: j.body }, null, 1), 'utf8');
+    files.push(path.relative(HERE, f));
+  });
+  let subject;
+  let text;
+  if (missing.length) {
+    subject = `묶음 대본 ${kstNow().slice(0, 10)} — 실패(본문 없음 ${missing.join(', ')})`;
+    text = `GAS 글 목록 ${jobs.length}편에서 본문을 못 찾은 글: ${missing.join(', ')}`;
+  } else {
+    const r = step(`${id} 묶음 장면표`, 'node', ['bundle-make.js', '--id', id, '--jobs', files.join(',')], { timeoutMs: 40 * 60 * 1000 });
+    const md = path.join(dir, '대본.md');
+    if (r.ok && fs.existsSync(md)) {
+      const sc = readJson(path.join(dir, 'scenes.json'), {});
+      subject = `묶음 대본 ${kstNow().slice(0, 10)} — ${sc.title || id} (장면 ${(sc.scenes || []).length}개)`;
+      text = `묶음 영상 1단계: 대본만 만들었습니다(영상·유튜브는 아직 안 함).
+저장소 longform/jobs/${id}/대본.md
+
+${fs.readFileSync(md, 'utf8')}`;
+    } else {
+      subject = `묶음 대본 ${kstNow().slice(0, 10)} — 실패`;
+      text = `묶음 장면표 실패 (${r.sec}초)
+${lastLogLines('bundle_', 25)}`;
+    }
+  }
+  console.log(`\n----- 메일 -----\n${subject}\n${text}\n----------------`);
+  if (!NO_MAIL) {
+    try { await gas({ action: 'longform_result', subject, text }, 60 * 1000); log('결과 메일 보냄'); } catch (e) { log(`결과 메일 실패: ${e.message}`); }
+  }
+  log(`=== 묶음 대본 끝 — ${/실패/.test(subject) ? '실패' : '성공'} ===`);
+  process.exit(/실패/.test(subject) ? 1 : 0);
+}
+
 function mailText(results, skipped, info) {
   const L = [];
   const mode = YT_MODE === '1' ? '유튜브 자동 업로드 켬' : YT_MODE === 'dry' ? '유튜브 시험(열쇠만 확인, 올리지 않음)' : '그림자 운행(유튜브에 올리지 않음)';
@@ -361,6 +423,7 @@ function mailText(results, skipped, info) {
 }
 
 (async () => {
+  if (BUNDLE_POSTS.length) { await bundleRun(); return; }   // 12/22 묶음 영상
   if (UPLOAD_IDS.length) { await uploadOnly(); return; }
   log(`=== run_daily · ${kstNow()} KST · 시작일 ${START_ID} · 한 번에 ${MAX_POSTS}편까지${ONLY ? ` · 이 글만 ${ONLY}` : ''} ===`);
   let jobs;
