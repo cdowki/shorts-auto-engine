@@ -1,0 +1,122 @@
+name: Bundle Video (auto)
+
+# 묶음 영상 자동 운행 — 쇼츠창 2026-12-22, 비광도기님 승인
+# 매일 한 번 돌며 할 일만 함 (longform/bundle-auto.js):
+#   공개: 비공개로 올린 지 24시간 지난 묶음 영상을 공개로 (막아 둔 것·비축분 제외, 공개 전 기한 검사)
+#   다시: 어제 실패한 회차를 원인별로 1번 다시
+#   만들기: 수·토 — 글 고르기 → 대본 → 영상 → 발음 검사 → 비공개 올리기
+#   일요일: 공개 0편이면 비축분 공개 · 비축분 없으면 1편 만들어 둠 · 주간 집계 메일
+# 손 실행 칸: make=1 이면 오늘 만들기 · posts = 글 번호 직접 지정(고르기 건너뜀) · hold/release = 묶음 이름(공개 막기/풀기)
+
+on:
+  schedule:
+    - cron: '17 11 * * *'   # 매일 20:17 KST (깃허브 예약은 몇 시간 늦게 돌 수 있음)
+  workflow_dispatch:
+    inputs:
+      make:
+        description: '1 = 오늘 한 편 만들기 (요일과 상관없이)'
+        required: false
+        default: ''
+      posts:
+        description: '글 번호 직접 지정 (예: 20261209_r2,20261214_r2,20261208_r2) — 비우면 자동으로 고름'
+        required: false
+        default: ''
+      hold:
+        description: '공개 막기: 묶음 이름 (예: bundle_20261223_1)'
+        required: false
+        default: ''
+      release:
+        description: '막기 풀기: 묶음 이름'
+        required: false
+        default: ''
+
+concurrency:
+  group: longform-daily
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    permissions:
+      contents: write
+    env:
+      TZ: Asia/Seoul
+
+    steps:
+      - name: 코드 내려받기
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 노드 준비
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 파이썬 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 필요한 프로그램 설치 (ffmpeg · 한국어 글꼴 · 클로드 · 받아쓰기)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-noto-cjk-extra
+          pip install pillow numpy scipy faster-whisper
+          pip install google-api-python-client google-auth || echo "구글 라이브러리 설치 실패 — 유튜브만 실패로 표시됨"
+          npm install -g @anthropic-ai/claude-code
+          claude --version
+
+      - name: 묶음 자동 운행
+        id: run
+        continue-on-error: true
+        env:
+          CALLBACK_URL: ${{ secrets.CALLBACK_URL }}
+          CALLBACK_SECRET: ${{ secrets.CALLBACK_SECRET }}
+          TTS_API_KEY: ${{ secrets.TTS_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YT_UPLOAD: '1'
+          AUTO_MAKE: ${{ github.event.inputs.make }}
+          AUTO_POSTS: ${{ github.event.inputs.posts }}
+          AUTO_HOLD: ${{ github.event.inputs.hold }}
+          AUTO_RELEASE: ${{ github.event.inputs.release }}
+        run: node longform/bundle-auto.js
+
+      - name: 기록 저장 (자동 운행 상태 · 장면표 · 대본 · 창고 기록)
+        if: always()
+        run: |
+          git config user.name "longform-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in longform/bundle_state.json longform/창고_사용기록.json longform/창고_부족기록.json longform/jobs/*/scenes.json longform/jobs/*/대본.md; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "저장할 기록 없음"
+          else
+            git commit -m "묶음 자동 기록 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST"
+            for i in 1 2 3; do
+              git pull --rebase && git push && break
+              sleep 5
+            done
+          fi
+
+      - name: 실행 기록 보관 (3일)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-logs
+          path: longform/logs/
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: 실패 표시
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "묶음 자동 운행에서 실패가 있었습니다. 결과 메일과 위 기록을 보십시오."
+          exit 1
