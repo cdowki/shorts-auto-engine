@@ -65,7 +65,7 @@ jobs:
           import json, os, re
           from faster_whisper import WhisperModel
           post = os.environ['POST'].strip()
-          if not re.fullmatch(r'\d{8}_r\d+', post):
+          if not re.fullmatch(r'\d{8}_r\d+|bundle_\d{8}_\d+', post):
               raise SystemExit('글 번호 모양이 아닙니다: ' + post)
           name = (os.environ.get('MODEL') or 'medium').strip()
           model = WhisperModel(name, device='cpu', compute_type='int8')
