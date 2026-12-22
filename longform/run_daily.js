@@ -471,7 +471,7 @@ async function bundleVideo() {
   const ttsDir = path.join(HERE, `tts_${sc.post || id}_${VOICE}_r${RATE}_p`);
   fs.mkdirSync(path.join(HERE, 'out'), { recursive: true });
   const mp4 = path.join(HERE, 'out', `${id}.mp4`);
-  const s3 = step(`${id} 영상 만들기`, 'python3', ['render_preview.py', path.join('jobs', id, 'scenes.json'), path.join('jobs', id, 'img'), mp4], { timeoutMs: 90 * 60 * 1000, env: { TTS: ttsDir, WIDE: '1' } });
+  const s3 = step(`${id} 영상 만들기`, 'python3', ['render_preview.py', path.join('jobs', id, 'scenes.json'), path.join('jobs', id, 'img'), mp4], { timeoutMs: 90 * 60 * 1000, env: { TTS: ttsDir, WIDE: '1', XF: '0.12' } });   // 장면 사이 겹침 0.12초 (12/22 비광도기님: 그림 두 개 겹쳐 보임)
   if (!s3.ok || !fs.existsSync(mp4)) await fail('영상 만들기 실패 (깃허브 실행 기록을 보십시오)');
   const sec = duration(mp4);
   const mb = Math.round((fs.statSync(mp4).size / 1048576) * 10) / 10;
