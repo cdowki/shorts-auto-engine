@@ -203,6 +203,13 @@ function speakable(text) {
 
 // 쉼표 뒤에서 구절로 나눔 (쉼표는 구절 끝에 그대로 둠)
 // 장면표의 say: 목소리로 읽을 글만 바꾸는 규칙 [찾을 글(정규식), 바꿀 글, (장면 번호 목록)] — 자막은 원래 글 그대로 (12/22 비광도기님, 묶음 영상 발음 교정)
+// 읽기 사전(12/22): 모든 영상(긴 영상·묶음·쇼츠)에 쓰는 목소리 교정 규칙 — 자막은 그대로. 새로 틀린 발음이 나오면 이 파일에 한 줄씩 더함
+const READ_DICT = (() => {
+  try {
+    const d = JSON.parse(fs.readFileSync(path.join(HERE, '읽기사전.json'), 'utf8').replace(/^\uFEFF/, ''));
+    return (Array.isArray(d.rules) ? d.rules : []).filter((r) => Array.isArray(r) && r.length >= 2).map((r) => [r[0], r[1]]);
+  } catch (e) { return []; }
+})();
 function sayFix(text, sceneNo, rules) {
   let out = String(text);
   (Array.isArray(rules) ? rules : []).forEach((r) => {
@@ -274,7 +281,7 @@ async function scenesMode() {
         const name = `scene_${String(si + 1).padStart(2, '0')}_${String(k + 1).padStart(2, '0')}${SPLIT ? `_${String(q + 1).padStart(2, '0')}` : ''}.mp3`;
         try {
           // eslint-disable-next-line no-await-in-loop
-          const said = speakable(sayFix(ps[q], si + 1, data.say));
+          const said = speakable(sayFix(ps[q], si + 1, [...READ_DICT, ...(Array.isArray(data.say) ? data.say : [])]));
           const size = await synth(said, VOICE_ARG, path.join(dir, name));
           manifest.items.push({ scene: si + 1, n: k + 1, p: q + 1, last: q === ps.length - 1, file: name, text: ps[q], ...(said !== ps[q] ? { said } : {}) });
           log(`  ${name} … ${Math.round(size / 1024)}KB · ${ps[q].length}자${said !== ps[q] ? ` · 읽기: ${said}` : ''}`);
