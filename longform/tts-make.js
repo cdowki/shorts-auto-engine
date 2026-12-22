@@ -98,7 +98,16 @@ async function synth(text, voice, outFile) {
     voice: { languageCode: 'ko-KR', name: voice },
     audioConfig: { audioEncoding: 'MP3', speakingRate: RATE, sampleRateHertz: 24000 },
   };
-  const r = await call('POST', '/v1/text:synthesize', body);
+  // 12/22: 구글 음성이 가끔 503(잠시 사용 불가)을 줌 — 5xx·시간 초과면 5·15·30초 쉬고 3번까지 다시 (글자 수는 성공한 1번만 셈)
+  let r = await call('POST', '/v1/text:synthesize', body);
+  for (const wait of [5, 15, 30]) {
+    if (!(r.status === 0 || r.status === 429 || r.status >= 500)) break;
+    log(`    (음성 서버 ${r.status} — ${wait}초 뒤 다시)`);
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise((res) => setTimeout(res, wait * 1000));
+    // eslint-disable-next-line no-await-in-loop
+    r = await call('POST', '/v1/text:synthesize', body);
+  }
   sentChars += text.length;
   if (r.status !== 200 || !r.json || !r.json.audioContent) throw new Error(errText(r));
   fs.writeFileSync(outFile, Buffer.from(r.json.audioContent, 'base64'));
