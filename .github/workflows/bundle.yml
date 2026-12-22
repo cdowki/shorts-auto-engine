@@ -86,6 +86,7 @@ jobs:
           AUTO_POSTS: ${{ github.event.inputs.posts }}
           AUTO_HOLD: ${{ github.event.inputs.hold }}
           AUTO_RELEASE: ${{ github.event.inputs.release }}
+          AUTO_RETRY_NOW: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}   # 손 실행 때는 오늘 실패한 것도 바로 다시
         run: node longform/bundle-auto.js
 
       - name: 기록 저장 (자동 운행 상태 · 장면표 · 대본 · 창고 기록)
