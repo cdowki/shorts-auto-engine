@@ -3309,5 +3309,76 @@
   "youtube": "https://youtu.be/o1kkbCQrmVw",
   "ytNote": "",
   "fails": 0
+ },
+ "20261221_r1": {
+  "postId": "20261221_r1",
+  "row": 260,
+  "blogTitle": "퇴직 후 소득이 끊긴 전업주부가 국민연금 추후납부 제도를 활용해 가입 기간을 늘리는 방법",
+  "blogLink": "https://blog.naver.com/newcp2024/224524982789?fromRss=true&trackingCode=rss",
+  "made": "202612221020",
+  "status": "만듦",
+  "title": "전업주부 국민연금 추납, 빈 기간 채울 수 있을까?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 2,
+   "비슷함": 7,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "D09",
+   "B04",
+   "B06",
+   "A17",
+   "D07",
+   "D08",
+   "C04",
+   "D10",
+   "B15"
+  ],
+  "tone": "",
+  "sec": 111,
+  "mb": 7.5,
+  "minutes": 3.2,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261221_r1/20261221_r1_202612221020.mp4",
+  "youtube": "https://youtu.be/ufU80OI2t0c",
+  "ytNote": "",
+  "fails": 0
+ },
+ "20261221_r3": {
+  "postId": "20261221_r3",
+  "row": 259,
+  "blogTitle": "부동산을 자식에게 넘길 때 세금을 줄이기 위해 5060이 알아야 할 부담부증여 채무 인수 조건",
+  "blogLink": "https://blog.naver.com/newcp2024/224525025586?fromRss=true&trackingCode=rss",
+  "made": "202612221020",
+  "status": "만듦",
+  "title": "빚 낀 집 자녀에게 증여, 세금 줄이려면?",
+  "tries": 1,
+  "match": {
+   "딱맞음": 2,
+   "비슷함": 7,
+   "대체": 0
+  },
+  "alt": [],
+  "imgs": [
+   "F05",
+   "H12",
+   "F07",
+   "G02",
+   "A02",
+   "F03",
+   "B13",
+   "F10",
+   "C02"
+  ],
+  "tone": "",
+  "sec": 106,
+  "mb": 7.4,
+  "minutes": 3.1,
+  "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261221_r3/20261221_r3_202612221020_2.mp4",
+  "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
+  "youtube": "https://youtu.be/jouIJt02VMk",
+  "ytNote": "",
+  "fails": 0
  }
 }
