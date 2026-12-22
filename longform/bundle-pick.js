@@ -37,7 +37,7 @@ function kstToday() {
 const TODAY = /^\d{8}$/.test(String(pickArg('--today', ''))) ? pickArg('--today', '') : kstToday();
 
 const LOG_DIR = path.join(HERE, 'logs');
-fs.mkdirSync(LOG_DIR, { recursive: true });
+if (require.main === module) fs.mkdirSync(LOG_DIR, { recursive: true });
 const RUN_LOG = path.join(LOG_DIR, `pick_${new Date(Date.now() + 9 * 3600000).toISOString().replace(/[-:T]/g, '').slice(0, 14)}.txt`);
 function log(...a) {
   const line = `[${new Date(Date.now() + 9 * 3600000).toISOString().slice(11, 19)}] ${a.join(' ')}`;
@@ -68,10 +68,10 @@ function usedPosts() {
 }
 
 // 본문에서 "기한" 날짜를 찾아 오늘보다 앞선 것만 돌려줌 (예: "12월 10일까지", "2026년 3월 31일 마감")
-function passedDeadlines(body, postId) {
+function passedDeadlines(body, postId, todayStr) {
   const out = [];
   const base = ymd(postId);
-  const today = ymd(TODAY);
+  const today = ymd(todayStr || TODAY);
   if (!base || !today) return out;
   const re = /(?:(\d{4})년\s*)?(\d{1,2})월\s*(\d{1,2})일\s*(?:\([^)]{1,3}\)\s*)?(까지|마감|이전|전까지|이내)/g;
   let m;
@@ -133,6 +133,8 @@ async function main() {
   let jobs = [];
   try { jobs = JSON.parse(fs.readFileSync(path.resolve(JOBS_FILE), 'utf8')); } catch (e) { log(`[중단] 글 목록 파일을 못 읽음: ${e.message}`); process.exit(2); }
   const used = usedPosts();
+  // 자동 운행이 "다른 글 조합으로 다시" 할 때 뺄 글 (bundle-auto.js가 PICK_EXCLUDE로 넘김)
+  String(process.env.PICK_EXCLUDE || '').split(/[\s,]+/).filter((x) => /^\d{8}_r\d+$/.test(x)).forEach((x) => used.add(x));
   const all = (Array.isArray(jobs) ? jobs : [])
     .filter((j) => /^\d{8}_r\d+$/.test(String(j.postId)) && typeof j.body === 'string' && j.body.length >= 300)
     .map((j) => ({
@@ -184,4 +186,5 @@ async function main() {
   log(`저장: ${OUT_FILE}`);
 }
 
-main().catch((e) => { log(`[오류] ${e.stack || e.message}`); process.exit(1); });
+module.exports = { passedDeadlines };
+if (require.main === module) main().catch((e) => { log(`[오류] ${e.stack || e.message}`); process.exit(1); });
