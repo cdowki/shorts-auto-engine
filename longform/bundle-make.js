@@ -24,14 +24,14 @@ const pickArg = (name, def) => {
 const ID = pickArg('--id', '');
 const JOB_FILES = String(pickArg('--jobs', '')).split(',').map((x) => x.trim()).filter(Boolean);
 const DRY = argv.includes('--dry');
-const MAX_TRIES = 3;
+const MAX_TRIES = 4;
 const USED_FILE = path.join(HERE, '창고_사용기록.json');
 const SHORTAGE_FILE = path.join(HERE, '창고_부족기록.json');
 
 // 길이 기준 — 대사 6.5자 ≈ 1초(scene-make.js와 같은 셈) + 구절 사이 쉼 → 2,300~2,900자면 약 6~8분
 const SCENES_MIN = 32;
 const SCENES_MAX = 42;
-const CHARS_MIN = 2300;
+const CHARS_MIN = 2200;   // 12/22 첫 시험: 2,256자도 쉼 포함 약 6분 — 2,300은 아깝게 떨어뜨림
 const CHARS_MAX = 2900;
 const PART_SCENES_MIN = 5;
 const BANNED_WORDS = /무조건|100%\s*(?:받|지급|보장|가능)|전원\s*지급|누구나\s*받|반드시\s*받|저도|제가 직접|해 봤는데|추천드립니다|가입하세요|매수|투자하세요|수익 보장/;
@@ -54,7 +54,21 @@ function readJson(file, def) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { return def; }
 }
 
-function buildPrompt(posts, retryNote, guide, topics) {
+// 구절이 36자를 넘으면 가운데 가까운 띄어쓰기에 쉼표를 넣어 나눔 (12/22 첫 시험: 3번 모두 이것 때문에 떨어짐 — 내용은 그대로, 읽을 때 쉼만 생김)
+function splitLongPhrases(nar) {
+  const fixPhrase = (ph) => {
+    if (ph.length <= 36) return ph;
+    const mid = Math.floor(ph.length / 2);
+    const sp = [...ph.matchAll(/ /g)].map((m) => m.index).filter((i) => i > 4 && i < ph.length - 4);
+    if (!sp.length) return ph;
+    const k = sp.reduce((a, b) => (Math.abs(b - mid) < Math.abs(a - mid) ? b : a));
+    const left = ph.slice(0, k).replace(/[,，]$/, '');
+    return `${fixPhrase(`${left},`)} ${fixPhrase(ph.slice(k + 1))}`;
+  };
+  return String(nar).split(/(?<=[.?!])\s+/).map((sent) => sent.split(/(?<=,)\s+/).map(fixPhrase).join(' ')).join(' ');
+}
+
+function buildPrompt(posts, retryNote, guide, topics, prevAnswer) {
   const n = posts.length;
   const list = posts.map((p, i) => `${i + 1}. ${p.blogTitle}`).join('\n');
   const bodies = posts.map((p, i) => `===== [글 ${i + 1}] ${p.blogTitle} =====\n${p.body}`).join('\n\n');
@@ -84,7 +98,7 @@ function buildPrompt(posts, retryNote, guide, topics) {
 - want: 이 장면에 원래 가장 어울리는 그림을 한 줄로(30자 이하). 창고에 없어도 솔직하게 씀.
 - match: "딱맞음" / "비슷함" / "대체" 중 하나 — 부풀리지 말고 정직하게.
 - 한 영상 안에서 같은 번호를 두 번 쓰지 마. "[금지:최근 사용]" 번호는 쓰지 마. "[되도록 피함]" 번호는 다른 마땅한 그림이 없을 때만.
-${topics && topics.length ? `- 주제 그림 후보: ${topics.map((x) => `${x.id} ${x.name}`).join(', ')} — 1장면을 포함해 2~4장은 이 후보 중에서 고름.\n` : ''}- "부부" 그림을 5~10장 섞음. "칠판" 그림은 4장까지이고, 칠판 그림을 쓴 장면에만 "board":"내림막대" 또는 "오름막대"를 넣음.
+${topics && topics.length ? `- 주제 그림 후보: ${topics.map((x) => `${x.id} ${x.name}`).join(', ')} — 1장면을 포함해 2~4장은 이 후보 중에서 고름.\n` : ''}- "부부" 그림을 5~10장 섞음(4~12장까지 허용). "칠판" 그림은 4장까지이고, 칠판 그림을 쓴 장면에만 "board":"내림막대" 또는 "오름막대"를 넣음.
 
 ${S.TEMPLATE_GUIDE}
 
@@ -92,7 +106,7 @@ ${guide}
 
 [답 모양]
 {"title":"영상 제목","chapters":[{"part":1,"title":"…"}, …],"scenes":[{"no":1,"part":0,"img":"A02","want":"…","match":"딱맞음","chart":{…},"narration":"…"}, …]}
-${retryNote ? `\n[지난 답에서 고칠 것 — 반드시 모두 고쳐서 처음부터 다시 써줘]\n${retryNote}\n` : ''}
+${retryNote ? `\n[지난 답에서 고칠 것 — 아래 지난 답을 바탕으로 이 항목만 고치고, 나머지 장면은 그대로 두어 전체 JSON을 다시 답해줘]\n${retryNote}\n${prevAnswer ? `\n[지난 답]\n${prevAnswer}\n` : ''}` : ''}
 [묶을 글 ${n}편]
 ${list}
 
@@ -177,7 +191,7 @@ function validate(data, posts, cat, bans, topics) {
     });
   });
   if (total < CHARS_MIN || total > CHARS_MAX) errs.push(`대사 합계 ${total}자 — ${CHARS_MIN}~${CHARS_MAX}자로`);
-  if (couples < 5 || couples > 10) errs.push(`부부 그림 ${couples}장 — 5~10장으로`);
+  if (couples < 4 || couples > 12) errs.push(`부부 그림 ${couples}장 — 4~12장으로`);
   if (boards > 4) errs.push(`칠판 그림 ${boards}장 — 4장까지`);
   if (!(partCount[0] >= 2 && partCount[0] <= 3)) errs.push(`part 0(오프닝) ${partCount[0] || 0}장면 — 2~3장면으로`);
   for (let p = 1; p <= n; p += 1) if (!(partCount[p] >= PART_SCENES_MIN && partCount[p] <= 9)) errs.push(`part ${p}(글 ${p}) ${partCount[p] || 0}장면 — ${PART_SCENES_MIN}~9장면으로`);
@@ -215,19 +229,28 @@ function validate(data, posts, cat, bans, topics) {
     return;
   }
   let note = '';
+  let prevAnswer = '';
   let data = null;
   let errs = [];
   let tries = 0;
   for (tries = 1; tries <= MAX_TRIES; tries += 1) {
     log(`[${tries}/${MAX_TRIES}] 클로드에게 묶음 장면표 요청…`);
     // eslint-disable-next-line no-await-in-loop
-    const r = await S.runClaude(buildPrompt(posts, note, guide, topics));
+    const r = await S.runClaude(buildPrompt(posts, note, guide, topics, prevAnswer));
     if (!r.ok) { log(`  ✘ ${r.problem}`); if (/\[잠금\]/.test(r.problem)) break; continue; }
     log(`  받음 ${r.sec}초 · ${r.text.length}자`);
     fs.writeFileSync(path.join(outDir, `_answer_${tries}.txt`), r.text, 'utf8');
     data = S.parseJson(r.text);
-    if (!data) { errs = ['답이 JSON 모양이 아님']; note = 'JSON 하나로만 답해야 함 (앞뒤 설명 없이)'; log('  ✘ JSON을 못 읽음'); continue; }
+    if (!data) { errs = ['답이 JSON 모양이 아님']; note = 'JSON 하나로만 답해야 함 (앞뒤 설명 없이)'; prevAnswer = ''; log('  ✘ JSON을 못 읽음'); continue; }
     errs = validate(data, posts, cat, bans, topics);
+    // 남은 문제가 "구절 36자 넘음"뿐이면 그 장면만 쉼표로 나눠 통과시킴(내용은 그대로) — 그 밖의 문제가 있으면 클로드에게 고치게 함
+    if (errs.length && errs.every((e) => /구절 ".*" \d+자 — 쉼표로 끊어/.test(e)) && Array.isArray(data.scenes)) {
+      let fixed = 0;
+      data.scenes.forEach((sc) => { const t = splitLongPhrases(sc.narration || ''); if (t !== String(sc.narration || '')) { sc.narration = t; fixed += 1; } });
+      errs = validate(data, posts, cat, bans, topics);
+      log(`  (긴 구절만 남아 쉼표로 나눔 ${fixed}장면 → 검사 ${errs.length}건)`);
+    }
+    prevAnswer = JSON.stringify(data);
     if (errs.length === 0) { log('  ✓ 검사 통과'); break; }
     log(`  ✘ 검사 ${errs.length}건`);
     errs.slice(0, 40).forEach((e) => log(`    - ${e}`));
