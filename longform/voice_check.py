@@ -42,11 +42,13 @@ def main():
 
     try:
         sc = json.load(open(a.scenes, encoding='utf-8'))['scenes']
-        wav = os.path.splitext(a.out)[0] + '.wav'
-        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', a.mp4, '-vn', '-ac', '1', '-ar', '16000', wav], check=True)
+        # 소리는 ffmpeg로 직접 풀어 숫자 배열로 넘김 — faster-whisper의 자체 풀기(PyAV)가 서버 판과 맞지 않아 실패함(12/22 첫 자동 운행: open() metadata_errors)
+        import numpy as np
+        raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', a.mp4, '-vn', '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+        audio = np.frombuffer(raw, dtype=np.float32)
         from faster_whisper import WhisperModel
         model = WhisperModel(a.model, device='cpu', compute_type='int8')
-        segs, info = model.transcribe(wav, language='ko', beam_size=5, vad_filter=False, condition_on_previous_text=False)
+        segs, info = model.transcribe(audio, language='ko', beam_size=5, vad_filter=False, condition_on_previous_text=False)
         segs = list(segs)
     except Exception as e:
         res['error'] = str(e)[:300]
