@@ -8,7 +8,7 @@
 //   4) 일요일: 이번 주 공개 0편이면 비축분 공개 · 비축분이 없으면 1편 만들어 둠 · 주간 집계 메일
 // 각 단계는 run_daily.js 묶음 모드(pick·script·video·upload)와 voice_check.py를 그대로 부름(메일은 이 파일이 한 통으로 모아 보냄)
 // 상태: longform/bundle_state.json (워크플로가 저장소에 저장)
-// 손 실행 입력(환경 변수): AUTO_MAKE=1(오늘 만들기) · AUTO_POSTS=글번호들(고르기 건너뜀) · AUTO_HOLD=묶음 이름(공개 막기) · AUTO_RELEASE=묶음 이름(막기 풀기) · AUTO_NOW(시험용 KST 시각 YYYYMMDDHHmm)
+// 손 실행 입력(환경 변수): AUTO_RETRY_NOW=1(오늘 실패한 것도 바로 다시 — 손 실행 때 켜짐) · AUTO_MAKE=1(오늘 만들기) · AUTO_POSTS=글번호들(고르기 건너뜀) · AUTO_HOLD=묶음 이름(공개 막기) · AUTO_RELEASE=묶음 이름(막기 풀기) · AUTO_NOW(시험용 KST 시각 YYYYMMDDHHmm)
 
 'use strict';
 
@@ -191,7 +191,7 @@ function publishOne(id, b) {
 }
 async function retryDue() {
   for (const [id, b] of Object.entries(state.bundles)) {
-    if (b.status !== 'failed' || (b.retries || 0) >= 1 || !b.failedOn || b.failedOn >= TODAY) continue;
+    if (b.status !== 'failed' || (b.retries || 0) >= 1 || !b.failedOn || (b.failedOn >= TODAY && process.env.AUTO_RETRY_NOW !== '1')) continue;
     b.retries = (b.retries || 0) + 1;
     note(`· 다시 하기: ${id} (${b.stage} 단계에서 실패: ${b.reason || ''})`);
     let res;
@@ -256,7 +256,10 @@ async function gasMail(subject, text) {
   await retryDue();
   const forced = String(process.env.AUTO_MAKE || '') === '1' || String(process.env.AUTO_POSTS || '').trim();
   const madeToday = state.attempts.some((a) => a.date === TODAY && a.kind === 'make');
-  if ((MAKE_DAYS.includes(DOW) && !madeToday) || forced) {
+  // 주 1~2편 (12/22 비광도기님): 이번 주(월~일)에 이미 2편 올렸으면 만드는 날이어도 쉼 — 비축분은 세지 않음
+  const weekUp = Object.values(state.bundles).filter((b) => !b.reserve && b.uploadedAt && weekStart(kstOf(b.uploadedAt)) === WEEK).length;
+  if (MAKE_DAYS.includes(DOW) && !madeToday && !forced && weekUp >= 2) note(`· 이번 주 이미 ${weekUp}편 올림 — 오늘은 만들지 않음`);
+  else if ((MAKE_DAYS.includes(DOW) && !madeToday) || forced) {
     const posts = String(process.env.AUTO_POSTS || '').split(/[\s,]+/).filter((x) => /^\d{8}_r\d+$/.test(x));
     await make({ posts: posts.length >= 2 ? posts : null });
   }
