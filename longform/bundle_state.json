@@ -1,0 +1,32 @@
+{
+ "bundles": {
+  "bundle_20261222_2": {
+   "posts": [
+    "20261209_r2",
+    "20261214_r2",
+    "20261208_r2"
+   ],
+   "theme": "",
+   "title": "소득 끊긴 5060, 다음 달 15일까지 챙길 국민연금",
+   "made": "20261222",
+   "reserve": false,
+   "status": "failed",
+   "retries": 0,
+   "length": "5:56",
+   "stage": "video",
+   "reason": "발음 검사 실행 실패 open() got an unexpected keyword argument 'metadata_errors'",
+   "failedOn": "20261222"
+  }
+ },
+ "attempts": [
+  {
+   "date": "20261222",
+   "kind": "make",
+   "reserve": false,
+   "id": "bundle_20261222_2",
+   "result": "failed",
+   "stage": "video"
+  }
+ ],
+ "lastWeekly": ""
+}
