@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const S = require('./scene-make.js');
+const { passedDeadlines } = require('./bundle-pick.js');
 
 const HERE = __dirname;
 const argv = process.argv.slice(2);
@@ -24,6 +25,9 @@ const pickArg = (name, def) => {
 const ID = pickArg('--id', '');
 const JOB_FILES = String(pickArg('--jobs', '')).split(',').map((x) => x.trim()).filter(Boolean);
 const DRY = argv.includes('--dry');
+// 오늘(묶음 이름의 날짜) — 이미 지난 기한을 대사에 쓰지 않게 (12/22 34번 장면 "12월 10일 납부기한" 같은 일)
+const TODAY = /^\d{8}$/.test(String(process.env.BUNDLE_TODAY || '')) ? process.env.BUNDLE_TODAY : ((ID.match(/^bundle_(\d{8})_/) || [])[1] || new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10).replace(/-/g, ''));
+const TODAY_KO = `${TODAY.slice(0, 4)}년 ${Number(TODAY.slice(4, 6))}월 ${Number(TODAY.slice(6, 8))}일`;
 const MAX_TRIES = 4;
 const USED_FILE = path.join(HERE, '창고_사용기록.json');
 const SHORTAGE_FILE = path.join(HERE, '창고_부족기록.json');
@@ -85,6 +89,8 @@ function buildPrompt(posts, retryNote, guide, topics, prevAnswer) {
 [말과 숫자 규칙]
 - 대사는 존댓말, 귀로 듣기 쉬운 짧은 문장. 긴 문장은 쉼표(,)로 끊고, 쉼표·마침표 사이 한 구절은 36자 이하.
 - 숫자는 아라비아 숫자로(예: 30%, 3만 원, 1년). 네 글의 본문·제목에 없는 숫자·날짜·기관명·전화번호는 대사와 도표 어디에도 넣지 마. 본문 숫자를 더하거나 빼서 새 숫자를 만들어야 하면 계산식 틀에만 쓰고, 그 계산이 정확해야 함.
+- 오늘은 ${TODAY_KO}. 본문에 나온 기한·신청 기간 가운데 이미 지난 날짜("○월 ○일까지" 등)는 대사·도표에 쓰지 말고, 아직 남은 기한만 씀.
+- 곱하기·빼기가 두 번 이어지는 계산은 중간 결과를 보여 주도록 계산식 틀에 rows 두 줄로 씀: {"type":"계산식","title":"…","rows":[{"terms":[{"label":"…","value":"A"},{"label":"…","value":"B"}],"ops":["×"],"result":{"label":"…","value":"중간 결과"}},{"terms":[{"label":"…","value":"중간 결과"},{"label":"…","value":"C"}],"ops":["×"],"result":{"label":"…","value":"최종 결과"}}]} — 줄마다 계산이 정확해야 함.
 - 연도·날짜는 본문 표기 그대로(예: 2026년, 2027년 4월 21일). "24~26년"처럼 줄이거나 "2027.4.21"처럼 점으로 쓰지 마.
 - 과장·보장 표현 금지: "무조건", "100% 받는다", "전원 지급", "누구나 받는다" 같은 말을 쓰지 말고, 누가·언제까지·어떤 조건일 때인지 본문대로 말함.
 - 본문에 없는 내용, 지어낸 경험담("저도 해 봤는데"), 투자·상품 가입 권유, 단정적 수익 약속은 금지. 마크다운 기호(**, ==, ##)는 쓰지 마.
@@ -92,6 +98,7 @@ function buildPrompt(posts, retryNote, guide, topics, prevAnswer) {
 [제목 — title 칸]
 - 40자 이하. 제도 이름만 늘어놓지 말고 "당사자 상황 + 숫자"로(예: "퇴직 후 건보료 2배? 3년간 줄이는 신청법"처럼 — 숫자는 본문 숫자만).
 - chapters 칸: part 1~${n + 1}마다 유튜브 목차에 쓸 짧은 제목(20자 이하).
+- source 칸: 영상 바닥에 작게 고정할 출처 한 줄(70자 이하, "자료 기준: "으로 시작). 본문에 나온 공식 기관 이름과 발표 시기·기준 연도만 씀(예: "자료 기준: 국민건강보험공단 발표(2026년 11월) / 2026년 보험료율 7.19%"처럼 — 숫자는 본문 숫자만).
 
 [그림 규칙 — img·want·match 칸]
 - 그림은 아래 [그림 창고]에서 고름. 장면 대사에 가장 맞는 번호 하나를 img에 씀(예: "E06").
@@ -105,7 +112,7 @@ ${S.TEMPLATE_GUIDE}
 ${guide}
 
 [답 모양]
-{"title":"영상 제목","chapters":[{"part":1,"title":"…"}, …],"scenes":[{"no":1,"part":0,"img":"A02","want":"…","match":"딱맞음","chart":{…},"narration":"…"}, …]}
+{"title":"영상 제목","chapters":[{"part":1,"title":"…"}, …],"source":"자료 기준: …","scenes":[{"no":1,"part":0,"img":"A02","want":"…","match":"딱맞음","chart":{…},"narration":"…"}, …]}
 ${retryNote ? `\n[지난 답에서 고칠 것 — 아래 지난 답을 바탕으로 이 항목만 고치고, 나머지 장면은 그대로 두어 전체 JSON을 다시 답해줘]\n${retryNote}\n${prevAnswer ? `\n[지난 답]\n${prevAnswer}\n` : ''}` : ''}
 [묶을 글 ${n}편]
 ${list}
@@ -129,6 +136,9 @@ function validate(data, posts, cat, bans, topics) {
   if (BANNED_WORDS.test(String(data.title || ''))) errs.push('title에 과장·보장 표현이 있음');
   if (!Array.isArray(data.chapters) || data.chapters.length !== n + 1) errs.push(`chapters는 part 1~${n + 1}마다 하나씩 ${n + 1}개여야 함`);
   else data.chapters.forEach((c, i) => { if (!c || !c.title || String(c.title).length > 20) errs.push(`chapters[${i}].title은 1~20자여야 함`); });
+  const src = String(data.source || '').trim();
+  if (!/^자료 기준: /.test(src) || src.length > 70) errs.push('source는 "자료 기준: "으로 시작하는 70자 이하 한 줄이어야 함');
+  else S.numTokens(src).forEach((x) => { if (!bodyNums.has(x)) errs.push(`source 숫자 "${x}"가 네 글 어디에도 없음`); });
   let total = 0;
   let couples = 0;
   let boards = 0;
@@ -170,13 +180,31 @@ function validate(data, posts, cat, bans, topics) {
       if (!['내림막대', '오름막대'].includes(s.board)) errs.push(`${no}장면 board는 "내림막대" 또는 "오름막대"만`);
     }
     const c = s.chart || {};
+    const rowsFormula = c.type === '계산식' && Array.isArray(c.rows);
     if (!S.LIMITS[c.type]) errs.push(`${no}장면 chart.type "${c.type}"은 13가지 틀에 없음`);
-    else {
+    else if (rowsFormula) {
+      if (c.rows.length < 1 || c.rows.length > 2) errs.push(`${no}장면 계산식 rows는 1~2줄`);
+      c.rows.forEach((r, k) => {
+        if (!r || !Array.isArray(r.terms) || r.terms.length !== 2 || !Array.isArray(r.ops) || !r.result || !r.result.label || !r.result.value) errs.push(`${no}장면 계산식 rows[${k}]는 terms 2개·ops·result(label·value)가 있어야 함`);
+      });
+      if (c.title && String(c.title).length > 22) errs.push(`${no}장면 chart.title이 22자를 넘음`);
+    } else {
       const e = S.LIMITS[c.type](c);
       if (e) errs.push(`${no}장면 ${c.type}: ${e.trim()}`);
       if (c.title && String(c.title).length > 22) errs.push(`${no}장면 chart.title이 22자를 넘음`);
     }
     const allowed = new Set();
+    if (rowsFormula) {
+      c.rows.forEach((r, k) => {
+        if (!r || !Array.isArray(r.terms) || !r.result) return;
+        const fe = S.checkFormula({ terms: r.terms, ops: r.ops || [], result: r.result });
+        if (fe) errs.push(`${no}장면 rows[${k}] ${fe}`);
+        else S.numTokens(r.result.value).forEach((x) => allowed.add(x));
+      });
+    }
+    // 이미 지난 기한 (오늘 날짜 기준)
+    const pd = passedDeadlines([nar, ...S.chartStrings(c)].join(' '), `${TODAY}_r0`, TODAY);
+    if (pd.length) errs.push(`${no}장면에 이미 지난 기한 "${pd.join(', ')}" — 빼거나 아직 남은 기한만 쓸 것(오늘 ${TODAY_KO})`);
     if (c.type === '계산식' && Array.isArray(c.terms) && c.result) {
       const fe = S.checkFormula(c);
       if (fe) errs.push(`${no}장면 ${fe}`);
@@ -291,6 +319,7 @@ function validate(data, posts, cat, bans, topics) {
     bundle: true,
     title: data.title,
     chapters: data.chapters,
+    source: String(data.source || '').trim(),
     posts: posts.map((p) => ({ postId: p.postId, blogTitle: p.blogTitle, blogLink: p.blogLink || '' })),
     made: RUN,
     model: 'sonnet',
