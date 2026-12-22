@@ -214,8 +214,11 @@ def t_compare(b, t, d):
     n = len(cols)
     ts = times(d, n)
     bw = (X1 - X0 - 30 * (n - 1)) / n
-    bh = Y1 - top - 10
+    bh = Y1 - top - 10 - (60 if d.get('note') else 0)
     palette = [NAVY, ORANGE, GREEN]
+    if d.get('note'):
+        # 상자 아래 작은 안내 한 줄(12/22 — 예시 가정치 문구 등)
+        put_text(b, d['note'], 30, GRAY, CX, top + bh + 18, t, ts[-1] + 0.6, slide=0)
     for i, (c, st) in enumerate(zip(cols, ts)):
         a = ap(t, st)
         if a <= 0:
@@ -399,6 +402,38 @@ def t_inout(b, t, d):
 # ── 12. 계산식: A ○ B = C ──────────────────────────
 def t_formula(b, t, d):
     top = Y0 + heading(b, t, d)
+    if d.get('rows'):
+        # 여러 줄 계산(12/22 비광도기님: 중간 결과를 보여 준 뒤 다음 줄로) — 줄마다 A ○ B = C
+        rows = d['rows'][:2]
+        n_all = sum(len(r['terms'][:2]) + 1 for r in rows)
+        ts = times(d, n_all)
+        bh, gap, opw = 150, 26, 64
+        k = 0
+        for r_i, row in enumerate(rows):
+            terms = row['terms'][:2]
+            n = len(terms) + 1
+            bw = (X1 - X0 - opw * (n - 1)) / n
+            y = top + 20 + r_i * (bh + gap)
+            last_row = r_i == len(rows) - 1
+            for i, tm in enumerate(terms + [row['result']]):
+                a = ap(t, ts[k])
+                k += 1
+                if a <= 0:
+                    continue
+                x = X0 + i * (bw + opw)
+                hl = i == n - 1 and last_row
+                mid = i == n - 1 and not last_row
+                col = ORANGE if hl else NAVY
+                im = box([tm['label'], tm['value']], int(bw), bh, col, sizes=[30, 46], colors=[DARK, col],
+                         fill=(255, 243, 228) if hl else (LIGHT if mid else WHITE))
+                put(b, im, x, y + (1 - a) * 20, a)
+                if i > 0:
+                    o = '=' if i == n - 1 else (row['ops'][i - 1] if i - 1 < len(row['ops']) else '×')
+                    ol = text_layer(o, 60, GRAY, True)
+                    put(b, ol, x - opw / 2 - ol.width / 2, y + bh / 2 - ol.height / 2, a)
+        if d.get('note'):
+            put_text(b, d['note'], 30, GRAY, CX, top + 20 + len(rows) * (bh + gap), t, ts[-1] + 0.6, slide=0)
+        return
     terms = d['terms'][:3]
     ops = d['ops']
     res = d['result']
