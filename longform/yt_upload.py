@@ -51,6 +51,7 @@ def main():
     ap.add_argument('--caption-only', action='store_true')   # 이미 올린 영상에 자막만 올림 (--video-id 필요)
     ap.add_argument('--video-id', default='')
     ap.add_argument('--privacy', default=PRIVACY, choices=['public', 'private', 'unlisted'])   # 묶음 영상은 비공개로 먼저 올려 확인 (12/22)
+    ap.add_argument('--set-privacy', default='', choices=['', 'public', 'private', 'unlisted'])   # 이미 올린 영상(--video-id)의 공개 범위만 바꿈 (12/22 묶음 영상 24시간 뒤 공개)
     a = ap.parse_args()
 
     title = ' '.join(str(a.title).replace('<', '').replace('>', '').split())[:95]
@@ -59,9 +60,9 @@ def main():
         with open(a.desc_file, encoding='utf-8') as f:
             desc = f.read().replace('<', '').replace('>', '').strip()[:4900]
 
-    if not title:
+    if not title and not a.set_privacy:
         done(False, error='제목이 비어 있음')
-    if not a.caption_only and (not os.path.exists(a.file) or os.path.getsize(a.file) < 100 * 1024):
+    if not a.caption_only and not a.set_privacy and (not os.path.exists(a.file) or os.path.getsize(a.file) < 100 * 1024):
         done(False, error='영상 파일이 없거나 너무 작음')
 
     cid = os.environ.get('GOOGLE_OAUTH_CLIENT_ID')
@@ -82,6 +83,28 @@ def main():
         token=None, refresh_token=rtok, token_uri='https://oauth2.googleapis.com/token',
         client_id=cid, client_secret=csec,   # 12/15: 권한 범위를 정해 두지 않음 — 열쇠를 받을 때 허락한 권한(올리기·자막)을 그대로 씀
     )
+
+    if a.set_privacy:
+        if not a.video_id:
+            done(False, error='--set-privacy 에는 --video-id 가 필요함')
+        try:
+            youtube = build('youtube', 'v3', credentials=cred)
+            cur = youtube.videos().list(part='status', id=a.video_id).execute().get('items', [])
+            if not cur:
+                done(False, error='영상을 찾지 못함')
+            st = cur[0].get('status', {})
+            body = {'id': a.video_id, 'status': {'privacyStatus': a.set_privacy,
+                                                   'selfDeclaredMadeForKids': st.get('selfDeclaredMadeForKids', False),
+                                                   'containsSyntheticMedia': st.get('containsSyntheticMedia', True),
+                                                   'embeddable': st.get('embeddable', True),
+                                                   'publicStatsViewable': st.get('publicStatsViewable', True),
+                                                   'license': st.get('license', 'youtube')}}
+            if a.dry_run:
+                done(True, url=f'https://youtu.be/{a.video_id}', dry=True, before=st.get('privacyStatus', ''))
+            youtube.videos().update(part='status', body=body).execute()
+            done(True, url=f'https://youtu.be/{a.video_id}', before=st.get('privacyStatus', ''), privacy=a.set_privacy)
+        except Exception as e:
+            done(False, error=str(e)[:300])
 
     print(f'제목: {title}')
     print(f'설명: {desc.splitlines()[0] if desc else "(없음)"} … ({len(desc)}자)')
