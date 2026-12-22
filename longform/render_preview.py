@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 SCENES = sys.argv[1]
 IMGDIR = sys.argv[2]
 OUT = sys.argv[3]
-W, H, FPS, XF = 1080, 1920, 24, 0.4
+W, H, FPS, XF = 1080, 1920, 24, float(os.environ.get('XF') or 0.4)   # XF: 장면 사이 겹쳐 넘기는 시간(초). 묶음 영상은 0.12 (12/22 비광도기님: 그림 두 개 겹쳐 보임)
 # 가로판(11/6): WIDE=1 이면 결과 영상을 1920x1080(16:9)으로 — 세로 3분 이하는 유튜브가 쇼츠로 분류해 긴 영상 시청 시간에 안 들어가므로.
 # 도표·자막·그림은 세로판과 같은 방식으로 만든 뒤 가로 화면에 다시 배치함(도표 틀은 고치지 않음)
 WIDE = os.environ.get('WIDE', '') == '1'
@@ -282,6 +282,8 @@ def _chart_count(c):
          '짝짓기목록': 'rows', '항목나열': 'chips', '막대비교': 'bars', '누적막대': 'parts'}.get(t)
     if k:
         return len(c.get(k) or [])
+    if t == '계산식' and c.get('rows'):
+        return sum(len(r.get('terms') or []) + 1 for r in c['rows'])
     return {'조건분기': 3, '포함제외': 2, '계산식': len(c.get('terms') or []) + 1}.get(t, 1)
 
 
@@ -360,7 +362,9 @@ def subtitle_layer(s):
 
 
 # ── 준비 ─────────────────────────────────────────
-data = json.load(open(SCENES, encoding='utf-8'))['scenes']
+_doc = json.load(open(SCENES, encoding='utf-8'))
+data = _doc['scenes']
+SOURCE_TEXT = str(_doc.get('source') or '').strip()   # 가로판 바닥 칸 출처 줄(없으면 안 그림)
 HEAD_SAFE = 850   # 머리 꼭대기가 이보다 위에 있으면 그림을 내려 깜 (판 흐림 끝 800 + 여유 50)
 
 
@@ -819,7 +823,15 @@ def frame_wide(i, t):
         f2 = ImageFont.truetype(FONT, 46, index=1)
         fw = f2.getlength(FLOOR_TEXT)
         fc = (max(0, r_ - 95), max(0, g_ - 100), max(0, b_ - 108), 255)
-        bd.text(((OW - fw) / 2, BAR_H + (OH - BAR_Y - BAR_H - 46) / 2 - 10), FLOOR_TEXT, font=f2, fill=fc)
+        if SOURCE_TEXT:
+            # 출처·기준일 작은 줄을 바닥 칸 글자 아래에 고정(12/22 비광도기님, 묶음 영상 scenes.json의 source)
+            f3 = ImageFont.truetype(FONT, 30, index=1)
+            sw = f3.getlength(SOURCE_TEXT)
+            y0 = BAR_H + (OH - BAR_Y - BAR_H - 46 - 12 - 30) / 2 - 8
+            bd.text(((OW - fw) / 2, y0), FLOOR_TEXT, font=f2, fill=fc)
+            bd.text(((OW - sw) / 2, y0 + 46 + 14), SOURCE_TEXT, font=f3, fill=fc)
+        else:
+            bd.text(((OW - fw) / 2, BAR_H + (OH - BAR_Y - BAR_H - 46) / 2 - 10), FLOOR_TEXT, font=f2, fill=fc)
         card_cache['bar'] = bar
     put(can, card_cache['bar'], 0, BAR_Y, 1)
     # 도표 카드 바탕은 깔지 않음(11/6 비광도기님 "도표 바탕색은 없애자") — 도표가 그림 바탕 위에 바로 놓임
