@@ -939,5 +939,11 @@ try:
     print('자막 파일:', srt_path, len(srt_rows), '줄', flush=True)
 except Exception as e:
     print('자막 파일 못 만듦:', e, flush=True)
+# 장면별 시작 시각(초) — 묶음 영상의 유튜브 챕터(목차)용 (12/22 쇼츠창)
+try:
+    with open(os.path.splitext(OUT)[0] + '_starts.json', 'w', encoding='utf-8') as f:
+        json.dump({'starts': [round(x, 3) for x in starts], 'total': round(TOTAL, 3)}, f)
+except Exception as e:
+    print('장면 시각 파일 못 만듦:', e, flush=True)
 if voice:
     print(f'자막 경계: 구절 경계(정확) {V_EXACT[0]}곳 · 구절 안(음성인식) {V_EXACT[1]}곳', flush=True)
