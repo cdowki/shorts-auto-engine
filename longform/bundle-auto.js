@@ -31,8 +31,11 @@ function nowKst() {
 }
 const NOW = nowKst();
 const K = new Date(NOW.getTime() + 9 * 3600000);
-const TODAY = K.toISOString().slice(0, 10).replace(/-/g, '');
-const DOW = K.getUTCDay();
+// 깃허브 예약은 몇 시간씩 늦게 돌 수 있음(12/23 20:17 예약이 12/24 02:55에 돎) — 새벽 06시 전에 돈 실행은 전날 실행으로 봄
+const LATE_RUN = K.getUTCHours() < 6;
+const KD = new Date(K.getTime() - (LATE_RUN ? 86400000 : 0));
+const TODAY = KD.toISOString().slice(0, 10).replace(/-/g, '');
+const DOW = KD.getUTCDay();
 const KST_STR = `${K.toISOString().slice(0, 10)} ${K.toISOString().slice(11, 16)}`;
 function weekStart(ymd) {   // 월요일
   const d = new Date(Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8)));
@@ -251,7 +254,7 @@ async function gasMail(subject, text) {
 }
 
 (async () => {
-  log(`=== 묶음 자동 운행 · ${KST_STR} KST · 요일 ${'일월화수목금토'[DOW]} ===`);
+  log(`=== 묶음 자동 운행 · ${KST_STR} KST · 요일 ${'일월화수목금토'[DOW]}${LATE_RUN ? ' (새벽 실행 — 전날로 봄)' : ''} ===`);
   holdRelease();
   publishDue();
   // 손으로 이어 하기: AUTO_RESUME=묶음 이름 — 대본이 있는 묶음을 영상부터(이미 영상이 올라가 있으면 올리기부터) 다시
