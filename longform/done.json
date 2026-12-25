@@ -3223,7 +3223,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/_stI5ccZYDk",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612260151 이미 있음(올린 때 같이 감)"
  },
  "20261220_r1": {
   "postId": "20261220_r1",
@@ -3258,7 +3259,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261220_r1/20261220_r1_202612211021.mp4",
   "youtube": "https://youtu.be/eOmbeyXkKJY",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612260151 이미 있음(올린 때 같이 감)"
  },
  "20261220_r2": {
   "postId": "20261220_r2",
@@ -3296,7 +3298,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 ETIMEDOUT)",
   "youtube": "https://youtu.be/DvjW0Qx0Qyg",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612260151 이미 있음(올린 때 같이 감)"
  },
  "20261220_r3": {
   "postId": "20261220_r3",
@@ -3332,7 +3335,8 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 ETIMEDOUT)",
   "youtube": "https://youtu.be/o1kkbCQrmVw",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612260151 이미 있음(올린 때 같이 감)"
  },
  "20261221_r1": {
   "postId": "20261221_r1",
@@ -3367,7 +3371,8 @@
   "video": "https://github.com/cdowki/shorts-auto-engine/releases/download/longform-20261221_r1/20261221_r1_202612221020.mp4",
   "youtube": "https://youtu.be/ufU80OI2t0c",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612260151 이미 있음(올린 때 같이 감)"
  },
  "20261221_r3": {
   "postId": "20261221_r3",
@@ -3403,6 +3408,7 @@
   "note": "릴리스 2번째에 올라감 (앞 실패: 네트워크 오류 EPIPE)",
   "youtube": "https://youtu.be/jouIJt02VMk",
   "ytNote": "",
-  "fails": 0
+  "fails": 0,
+  "caption": "202612260151 이미 있음(올린 때 같이 감)"
  }
 }
