@@ -24,6 +24,28 @@
    "videoId": "BDjYp5NmDFk",
    "uploadedAt": "2026-12-22T14:45:34.460Z",
    "publicAt": "2026-12-23T17:55:41.506Z"
+  },
+  "bundle_20261227_1": {
+   "posts": [
+    "20261222_r1",
+    "20261217_r2",
+    "20261220_r1",
+    "20261223_r1"
+   ],
+   "theme": "퇴직 후 5060 재취업 준비: 경력 서류부터 지원금, 직업훈련, 자격증까지",
+   "title": "5060 재취업, 수당 월 60만 원·훈련비 300만 원",
+   "made": "20261226",
+   "reserve": false,
+   "status": "private",
+   "retries": 0,
+   "length": "6:45",
+   "voice": {
+    "ratio": 0.985,
+    "min": 0.86
+   },
+   "youtube": "https://youtu.be/E14DczeHI8g",
+   "videoId": "E14DczeHI8g",
+   "uploadedAt": "2026-12-26T16:52:54.889Z"
   }
  },
  "attempts": [
@@ -48,6 +70,14 @@
    "kind": "resume",
    "reserve": false,
    "id": "bundle_20261222_2",
+   "result": "uploaded"
+  },
+  {
+   "date": "20261226",
+   "kind": "make",
+   "reserve": false,
+   "theme": "퇴직 후 5060 재취업 준비: 경력 서류부터 지원금, 직업훈련, 자격증까지",
+   "id": "bundle_20261227_1",
    "result": "uploaded"
   }
  ],
