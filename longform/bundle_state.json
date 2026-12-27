@@ -36,7 +36,7 @@
    "title": "5060 재취업, 수당 월 60만 원·훈련비 300만 원",
    "made": "20261226",
    "reserve": false,
-   "status": "private",
+   "status": "public",
    "retries": 0,
    "length": "6:45",
    "voice": {
@@ -45,7 +45,29 @@
    },
    "youtube": "https://youtu.be/E14DczeHI8g",
    "videoId": "E14DczeHI8g",
-   "uploadedAt": "2026-12-26T16:52:54.889Z"
+   "uploadedAt": "2026-12-26T16:52:54.889Z",
+   "publicAt": "2026-12-27T17:24:02.761Z"
+  },
+  "bundle_20261228_1": {
+   "posts": [
+    "20261221_r1",
+    "20261222_r2",
+    "20261226_r2"
+   ],
+   "theme": "5060 국민연금: 가입기간 늘리기부터 예상 수령액, 일할 때 감액 기준까지",
+   "title": "연금 빈 기간 최대 119개월, 일해도 깎일까?",
+   "made": "20261227",
+   "reserve": true,
+   "status": "private",
+   "retries": 0,
+   "length": "6:00",
+   "voice": {
+    "ratio": 0.978,
+    "min": 0.91
+   },
+   "youtube": "https://youtu.be/GuZkeIYZdHE",
+   "videoId": "GuZkeIYZdHE",
+   "uploadedAt": "2026-12-27T17:24:02.761Z"
   }
  },
  "attempts": [
@@ -79,7 +101,22 @@
    "theme": "퇴직 후 5060 재취업 준비: 경력 서류부터 지원금, 직업훈련, 자격증까지",
    "id": "bundle_20261227_1",
    "result": "uploaded"
+  },
+  {
+   "date": "20261227",
+   "kind": "reserve",
+   "reserve": true,
+   "theme": "5060 국민연금: 가입기간 늘리기부터 예상 수령액, 일할 때 감액 기준까지",
+   "id": "bundle_20261228_1",
+   "result": "uploaded"
   }
  ],
- "lastWeekly": ""
+ "lastWeekly": "20261227",
+ "weekly": [
+  {
+   "week": "20261221",
+   "published": 1,
+   "attempts": 5
+  }
+ ]
 }
