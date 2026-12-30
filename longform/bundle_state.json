@@ -68,6 +68,27 @@
    "youtube": "https://youtu.be/GuZkeIYZdHE",
    "videoId": "GuZkeIYZdHE",
    "uploadedAt": "2026-12-27T17:24:02.761Z"
+  },
+  "bundle_20261231_1": {
+   "posts": [
+    "20261223_r3",
+    "20261221_r3",
+    "20261225_r3"
+   ],
+   "theme": "가족에게 재산을 넘기거나 물려받을 때의 세금: 증여 공제·취득세, 부담부증여, 주식 상속",
+   "title": "집 증여·주식 상속 앞둔 5060, 3개월·6개월 기한",
+   "made": "20261230",
+   "reserve": false,
+   "status": "private",
+   "retries": 0,
+   "length": "6:14",
+   "voice": {
+    "ratio": 0.974,
+    "min": 0.9
+   },
+   "youtube": "https://youtu.be/x57ntjcVxIw",
+   "videoId": "x57ntjcVxIw",
+   "uploadedAt": "2026-12-30T18:28:18.298Z"
   }
  },
  "attempts": [
@@ -108,6 +129,14 @@
    "reserve": true,
    "theme": "5060 국민연금: 가입기간 늘리기부터 예상 수령액, 일할 때 감액 기준까지",
    "id": "bundle_20261228_1",
+   "result": "uploaded"
+  },
+  {
+   "date": "20261230",
+   "kind": "make",
+   "reserve": false,
+   "theme": "가족에게 재산을 넘기거나 물려받을 때의 세금: 증여 공제·취득세, 부담부증여, 주식 상속",
+   "id": "bundle_20261231_1",
    "result": "uploaded"
   }
  ],
