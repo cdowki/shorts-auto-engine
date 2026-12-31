@@ -58,7 +58,8 @@
    "title": "연금 빈 기간 최대 119개월, 일해도 깎일까?",
    "made": "20261227",
    "reserve": true,
-   "status": "private",
+   "status": "held",
+   "hold": true,
    "retries": 0,
    "length": "6:00",
    "voice": {
