@@ -80,7 +80,7 @@
    "title": "집 증여·주식 상속 앞둔 5060, 3개월·6개월 기한",
    "made": "20261230",
    "reserve": false,
-   "status": "private",
+   "status": "public",
    "retries": 0,
    "length": "6:14",
    "voice": {
@@ -89,7 +89,8 @@
    },
    "youtube": "https://youtu.be/x57ntjcVxIw",
    "videoId": "x57ntjcVxIw",
-   "uploadedAt": "2026-12-30T18:28:18.298Z"
+   "uploadedAt": "2026-12-30T18:28:18.298Z",
+   "publicAt": "2026-12-31T18:48:04.795Z"
   }
  },
  "attempts": [
