@@ -91,6 +91,27 @@
    "videoId": "x57ntjcVxIw",
    "uploadedAt": "2026-12-30T18:28:18.298Z",
    "publicAt": "2026-12-31T18:48:04.795Z"
+  },
+  "bundle_20270103_1": {
+   "posts": [
+    "20261227_r3",
+    "20261231_r2",
+    "20261226_r3"
+   ],
+   "theme": "2027년 생계급여: 얼마나 올랐고, 내가 대상인지, 탈락하면 무엇을 받을 수 있는지",
+   "title": "생계급여 기준 넘을까 걱정? 1인 875,533원부터 확인",
+   "made": "20270102",
+   "reserve": false,
+   "status": "private",
+   "retries": 0,
+   "length": "6:20",
+   "voice": {
+    "ratio": 0.978,
+    "min": 0.89
+   },
+   "youtube": "https://youtu.be/SJ3XVcToE84",
+   "videoId": "SJ3XVcToE84",
+   "uploadedAt": "2027-01-02T17:26:06.532Z"
   }
  },
  "attempts": [
@@ -139,6 +160,14 @@
    "reserve": false,
    "theme": "가족에게 재산을 넘기거나 물려받을 때의 세금: 증여 공제·취득세, 부담부증여, 주식 상속",
    "id": "bundle_20261231_1",
+   "result": "uploaded"
+  },
+  {
+   "date": "20270102",
+   "kind": "make",
+   "reserve": false,
+   "theme": "2027년 생계급여: 얼마나 올랐고, 내가 대상인지, 탈락하면 무엇을 받을 수 있는지",
+   "id": "bundle_20270103_1",
    "result": "uploaded"
   }
  ],
